@@ -14,7 +14,7 @@
   viewer.tabIndex = 0;
   const swipeHint = document.createElement('span');
   swipeHint.className = 'photo-swipe-hint';
-  swipeHint.textContent = '↔ 左右滑動，翻翻我們的照片';
+  // swipeHint.textContent = '↔ 左右滑動，翻翻我們的照片';
   viewer.append(swipeHint);
   viewer.querySelector('.story-controls').hidden = false;
   viewer.querySelector('.story-progress').hidden = false;
