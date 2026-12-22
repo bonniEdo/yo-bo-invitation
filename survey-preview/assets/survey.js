@@ -5,97 +5,103 @@
   const status = document.getElementById('form-status');
   const submit = document.getElementById('submit-button');
 
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const pageHearts = document.createElement('div');
-  const dialogHearts = document.createElement('div');
-  [pageHearts, dialogHearts].forEach(layer => {
-    layer.className = 'survey-heart-layer'; layer.setAttribute('aria-hidden','true');
-  });
-  document.body.append(pageHearts); dialog.append(dialogHearts);
-  document.addEventListener('click', event => {
-    if (reducedMotion.matches || event.detail === 0 || event.button !== 0 || event.target.closest('input,textarea,select,option,label,#love-charge')) return;
-    const layer = dialog.open ? dialogHearts : pageHearts;
-    const rect = dialog.open ? dialog.getBoundingClientRect() : {left:0,top:0};
-    for (let i=0;i<6;i++) {
-      while (layer.childElementCount>=72) {
-        const old=layer.firstElementChild;
-        old.getAnimations().forEach(animation=>animation.cancel()); old.remove();
-      }
-      const heart=document.createElementNS('http://www.w3.org/2000/svg','svg');
-      heart.setAttribute('viewBox','0 0 24 24'); heart.classList.add('survey-tap-heart');
-      const path=document.createElementNS('http://www.w3.org/2000/svg','path');
-      path.setAttribute('d','M12 21s-9-5.6-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.4-9 12-9 12Z');heart.append(path);
-      heart.style.left=`${event.clientX-rect.left}px`;heart.style.top=`${event.clientY-rect.top}px`;
-      heart.style.width=`${12+Math.random()*12}px`;heart.style.color=['#ee9857','#e77835','#f5b477'][i%3];
-      layer.append(heart);
-      const dx=(Math.random()-.5)*130,rise=65+Math.random()*100;
-      const animation=heart.animate([
-        {transform:'translate(-50%,-50%) scale(.35)',opacity:0},
-        {transform:`translate(calc(-50% + ${dx*.3}px),-35px) scale(1)`,opacity:1,offset:.2},
-        {transform:`translate(calc(-50% + ${dx}px),-${rise}px) scale(.7) rotate(${dx*.5}deg)`,opacity:0}
-      ],{duration:900+Math.random()*450,easing:'cubic-bezier(.2,.6,.4,1)',fill:'forwards'});
-      animation.onfinish=animation.oncancel=()=>heart.remove();
-    }
-  });
+  if (document.getElementById('love-charge')) setupSurveyEffects();
+  const submitLabel = submit.textContent;
 
-  const charge = document.getElementById('love-charge');
-  const water = charge.querySelector('.love-water-level');
-  const chargeArt = charge.querySelector('.love-charge-art');
-  const loveCelebration = document.getElementById('love-celebration');
-  const chargeStatus = document.getElementById('love-charge-status');
-  let loveLevel = 20, loveBusy = false, lovePulse = null;
-  function burstLove() {
-    charge.classList.add('is-full');
-    loveCelebration.hidden = false;
-    chargeStatus.textContent = '愛心補滿了，送你一個飛吻！😘';
-    charge.setAttribute('aria-label','愛心已補滿，再點一次重新開始');
-    if (reducedMotion.matches) { loveBusy = false; return; }
-    loveCelebration.animate([
-      {transform:'translate(-50%,-50%) scale(.2) rotate(-18deg)',opacity:0},
-      {transform:'translate(-50%,-50%) scale(1.3) rotate(-5deg)',opacity:1,offset:.55},
-      {transform:'translate(-50%,-50%) scale(1) rotate(-8deg)',opacity:1}
-    ], {duration:850,easing:'cubic-bezier(.2,.7,.3,1)'});
-    const bloom = chargeArt.animate([
-      {transform:'scale(1)'}, {transform:'scale(.9)',offset:.12},
-      {transform:'scale(1.9)',offset:.46}, {transform:'scale(1.12)',offset:.78},
-      {transform:'scale(1.18)'}
-    ], {duration:900,easing:'cubic-bezier(.2,.7,.3,1)'});
-    const ring = document.createElementNS('http://www.w3.org/2000/svg','svg');
-    ring.setAttribute('viewBox','0 0 100 100');ring.classList.add('love-burst-ring');ring.setAttribute('aria-hidden','true');
-    const outline = document.createElementNS('http://www.w3.org/2000/svg','use');outline.setAttribute('href','#love-shape');ring.append(outline);charge.append(ring);
-    const ripple=ring.animate([
-      {transform:'translate(-50%,-50%) scale(.7)',opacity:.8},
-      {transform:'translate(-50%,-50%) scale(2.8)',opacity:0}
-    ],{duration:850,easing:'ease-out'});
-    ripple.onfinish=ripple.oncancel=()=>ring.remove();
-    for(let i=0;i<12;i++){
-      const heart=document.createElementNS('http://www.w3.org/2000/svg','svg');heart.setAttribute('viewBox','0 0 24 24');heart.setAttribute('aria-hidden','true');heart.classList.add('love-burst-heart');
-      const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M12 21s-9-5.6-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.4-9 12-9 12Z');heart.append(path);charge.append(heart);
-      const angle=i/12*Math.PI*2,dx=Math.cos(angle)*95,dy=Math.sin(angle)*85;
-      const flight=heart.animate([
-        {transform:'translate(-50%,-50%) scale(.3)',opacity:0},
-        {transform:`translate(calc(-50% + ${dx*.55}px),calc(-50% + ${dy*.55}px)) scale(1)`,opacity:1,offset:.25},
-        {transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy+20}px)) scale(.5)`,opacity:0}
-      ],{duration:1000,easing:'cubic-bezier(.2,.7,.3,1)'});
-      flight.onfinish=flight.oncancel=()=>heart.remove();
+  function setupSurveyEffects() {
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const pageHearts = document.createElement('div');
+    const dialogHearts = document.createElement('div');
+    [pageHearts, dialogHearts].forEach(layer => {
+      layer.className = 'survey-heart-layer'; layer.setAttribute('aria-hidden','true');
+    });
+    document.body.append(pageHearts); dialog.append(dialogHearts);
+    document.addEventListener('click', event => {
+      if (reducedMotion.matches || event.detail === 0 || event.button !== 0 || event.target.closest('input,textarea,select,option,label,#love-charge')) return;
+      const layer = dialog.open ? dialogHearts : pageHearts;
+      const rect = dialog.open ? dialog.getBoundingClientRect() : {left:0,top:0};
+      for (let i=0;i<6;i++) {
+        while (layer.childElementCount>=72) {
+          const old=layer.firstElementChild;
+          old.getAnimations().forEach(animation=>animation.cancel()); old.remove();
+        }
+        const heart=document.createElementNS('http://www.w3.org/2000/svg','svg');
+        heart.setAttribute('viewBox','0 0 24 24'); heart.classList.add('survey-tap-heart');
+        const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+        path.setAttribute('d','M12 21s-9-5.6-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.4-9 12-9 12Z');heart.append(path);
+        heart.style.left=`${event.clientX-rect.left}px`;heart.style.top=`${event.clientY-rect.top}px`;
+        heart.style.width=`${12+Math.random()*12}px`;heart.style.color=['#ee9857','#e77835','#f5b477'][i%3];
+        layer.append(heart);
+        const dx=(Math.random()-.5)*130,rise=65+Math.random()*100;
+        const animation=heart.animate([
+          {transform:'translate(-50%,-50%) scale(.35)',opacity:0},
+          {transform:`translate(calc(-50% + ${dx*.3}px),-35px) scale(1)`,opacity:1,offset:.2},
+          {transform:`translate(calc(-50% + ${dx}px),-${rise}px) scale(.7) rotate(${dx*.5}deg)`,opacity:0}
+        ],{duration:900+Math.random()*450,easing:'cubic-bezier(.2,.6,.4,1)',fill:'forwards'});
+        animation.onfinish=animation.oncancel=()=>heart.remove();
+      }
+    });
+
+    const charge = document.getElementById('love-charge');
+    const water = charge.querySelector('.love-water-level');
+    const chargeArt = charge.querySelector('.love-charge-art');
+    const loveCelebration = document.getElementById('love-celebration');
+    const chargeStatus = document.getElementById('love-charge-status');
+    let loveLevel = 20, loveBusy = false, lovePulse = null;
+    function burstLove() {
+      charge.classList.add('is-full');
+      loveCelebration.hidden = false;
+      chargeStatus.textContent = '愛心補滿了，送你一個飛吻！😘';
+      charge.setAttribute('aria-label','愛心已補滿，再點一次重新開始');
+      if (reducedMotion.matches) { loveBusy = false; return; }
+      loveCelebration.animate([
+        {transform:'translate(-50%,-50%) scale(.2) rotate(-18deg)',opacity:0},
+        {transform:'translate(-50%,-50%) scale(1.3) rotate(-5deg)',opacity:1,offset:.55},
+        {transform:'translate(-50%,-50%) scale(1) rotate(-8deg)',opacity:1}
+      ], {duration:850,easing:'cubic-bezier(.2,.7,.3,1)'});
+      const bloom = chargeArt.animate([
+        {transform:'scale(1)'}, {transform:'scale(.9)',offset:.12},
+        {transform:'scale(1.9)',offset:.46}, {transform:'scale(1.12)',offset:.78},
+        {transform:'scale(1.18)'}
+      ], {duration:900,easing:'cubic-bezier(.2,.7,.3,1)'});
+      const ring = document.createElementNS('http://www.w3.org/2000/svg','svg');
+      ring.setAttribute('viewBox','0 0 100 100');ring.classList.add('love-burst-ring');ring.setAttribute('aria-hidden','true');
+      const outline = document.createElementNS('http://www.w3.org/2000/svg','use');outline.setAttribute('href','#love-shape');ring.append(outline);charge.append(ring);
+      const ripple=ring.animate([
+        {transform:'translate(-50%,-50%) scale(.7)',opacity:.8},
+        {transform:'translate(-50%,-50%) scale(2.8)',opacity:0}
+      ],{duration:850,easing:'ease-out'});
+      ripple.onfinish=ripple.oncancel=()=>ring.remove();
+      for(let i=0;i<12;i++){
+        const heart=document.createElementNS('http://www.w3.org/2000/svg','svg');heart.setAttribute('viewBox','0 0 24 24');heart.setAttribute('aria-hidden','true');heart.classList.add('love-burst-heart');
+        const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M12 21s-9-5.6-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.4-9 12-9 12Z');heart.append(path);charge.append(heart);
+        const angle=i/12*Math.PI*2,dx=Math.cos(angle)*95,dy=Math.sin(angle)*85;
+        const flight=heart.animate([
+          {transform:'translate(-50%,-50%) scale(.3)',opacity:0},
+          {transform:`translate(calc(-50% + ${dx*.55}px),calc(-50% + ${dy*.55}px)) scale(1)`,opacity:1,offset:.25},
+          {transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy+20}px)) scale(.5)`,opacity:0}
+        ],{duration:1000,easing:'cubic-bezier(.2,.7,.3,1)'});
+        flight.onfinish=flight.oncancel=()=>heart.remove();
+      }
+      bloom.finished.catch(()=>{}).finally(()=>{loveBusy=false;});
     }
-    bloom.finished.catch(()=>{}).finally(()=>{loveBusy=false;});
+    charge.addEventListener('click',()=>{
+      if(loveBusy)return;
+      if(loveLevel===100){loveLevel=20;charge.classList.remove('is-full');loveCelebration.hidden=true;}
+      else loveLevel+=20;
+      charge.dataset.charge=String(loveLevel);
+      // Fill from the tapered tip to above both rounded lobes.
+      water.style.transform=`translateY(${90-loveLevel*.75}px)`;
+      charge.setAttribute('aria-label',`點一下幫愛心加滿，目前 ${loveLevel}%`);
+      chargeStatus.textContent=`愛心已補滿 ${loveLevel}%`;
+      if(lovePulse){lovePulse.cancel();lovePulse=null;}
+      if(!reducedMotion.matches&&loveLevel<100)lovePulse=chargeArt.animate([
+        {transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}
+      ],{duration:280,easing:'ease-out'});
+      if(loveLevel===100){loveBusy=true;setTimeout(burstLove,reducedMotion.matches?0:460);}
+    });
+
   }
-  charge.addEventListener('click',()=>{
-    if(loveBusy)return;
-    if(loveLevel===100){loveLevel=20;charge.classList.remove('is-full');loveCelebration.hidden=true;}
-    else loveLevel+=20;
-    charge.dataset.charge=String(loveLevel);
-    // Fill from the tapered tip to above both rounded lobes.
-    water.style.transform=`translateY(${90-loveLevel*.75}px)`;
-    charge.setAttribute('aria-label',`點一下幫愛心加滿，目前 ${loveLevel}%`);
-    chargeStatus.textContent=`愛心已補滿 ${loveLevel}%`;
-    if(lovePulse){lovePulse.cancel();lovePulse=null;}
-    if(!reducedMotion.matches&&loveLevel<100)lovePulse=chargeArt.animate([
-      {transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}
-    ],{duration:280,easing:'ease-out'});
-    if(loveLevel===100){loveBusy=true;setTimeout(burstLove,reducedMotion.matches?0:460);}
-  });
 
   // Number inputs otherwise accept exponent notation, decimal points and signs.
   form.querySelectorAll('input[type="number"]').forEach(input => {
@@ -120,6 +126,10 @@
   function close() { dialog.close(); }
   document.querySelectorAll('[data-survey-open]').forEach(button => button.addEventListener('click', () => {
     if (dialog.open) return;
+    if (window.InvitationModal) {
+      window.InvitationModal.open(dialog, document.getElementById('survey-dialog-title'));
+      return;
+    }
     saved = {top:scrollY,css:document.body.style.cssText,trigger:button};
     document.body.style.position = 'fixed';
     document.body.style.top = `${-saved.top}px`;
@@ -261,6 +271,7 @@
     try{
       await fetch(url.href.replace('/viewform','/formResponse'),{method:'POST',mode:'no-cors',body,signal:controller.signal});
       // An opaque response cannot confirm Google has stored the submission.
+      dialog.querySelector('.modal-body').scrollTop = 0;
       form.hidden=true;document.getElementById('survey-success').hidden=false;
       document.getElementById('success-title').textContent='回覆已送出';
       document.getElementById('receipt-note').textContent='人數或安排有變動\n請直接 LINE 告訴我們';
@@ -270,6 +281,6 @@
       document.getElementById('invitation-confirmation').hidden=!record.invitationFormat;
       document.getElementById('success-title').focus({preventScroll:true});
     }catch{status.textContent='尚未確認送出，請稍後重試，填寫內容已保留。';status.focus();}
-    finally{clearTimeout(timer);pending=false;submit.disabled=false;submit.textContent='送出意願 ♡';}
+    finally{clearTimeout(timer);pending=false;submit.disabled=false;submit.textContent=submitLabel;}
   });
 })();

@@ -32,7 +32,7 @@
   for (const [id, value] of Object.entries({'welcome-time':config.welcomeTime,'banquet-time':config.banquetTime,'venue-name':config.venueName,'venue-room':config.venueRoom,'venue-address':config.venueAddress})) $(id).textContent = value;
   $('venue-room').hidden = !config.venueRoom;
   $('venue-address').hidden = !config.venueAddress;
-  document.title = `${config.coupleNames}｜${config.englishNames} 婚禮邀請`;
+  document.title = `${config.coupleNames}｜${config.englishNames} 婚禮邀請與出席回覆`;
   $('sample-label').hidden = !config.isSample;
   if (config.mapsQuery) {
     $('directions-link').href = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(config.mapsQuery)}`;
@@ -115,12 +115,12 @@
   [$('story-close'), $('story-reader-back')].forEach(button => {
     button.addEventListener('click', () => storyDialog.close());
   });
-  // Incoming links from the former reply page now show the wedding details.
-  const restoreLegacyLink = () => {
+  // Open shared reply links without losing the reader's position.
+  function openReplyLink() {
     if (location.hash !== '#rsvp') return;
-    history.replaceState(null, '', '#details');
-    window.dispatchEvent(new Event('hashchange'));
-  };
-  window.addEventListener('pageshow', () => requestAnimationFrame(restoreLegacyLink));
-  window.addEventListener('hashchange', restoreLegacyLink);
+    history.replaceState(null, '', location.pathname + location.search);
+    document.querySelector('[data-survey-open]').click();
+  }
+  window.addEventListener('pageshow', () => requestAnimationFrame(openReplyLink));
+  window.addEventListener('hashchange', openReplyLink);
 })();
