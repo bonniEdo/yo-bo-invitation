@@ -5,7 +5,7 @@
 
   const stage = book.querySelector('.book-stage');
   const pages = [...book.querySelectorAll('[data-book-page]')];
-  const lastPage = pages.length - 1;
+  let lastPage = pages.length - 1;
   const coverLink = document.getElementById('hero-title');
   const header = document.querySelector('.site-header');
   const headings = pages.map(page => document.getElementById(page.getAttribute('aria-labelledby')) || page.querySelector('h1, h2'));
@@ -25,7 +25,6 @@
   let animationFrame = 0, animationTarget = null, wholeFlip = null, modalLocked = false;
   let settleTimer = 0, touchActive = false, manualScroll = false, scrollDirection = 1, previousScroll = window.scrollY, snapping = false;
 
-  pages.forEach((page, index) => { page.style.zIndex = String(pages.length - index); });
   document.documentElement.classList.add('book-enabled');
 
   // Preserve the original mobile document order. On desktop, move the same
@@ -42,7 +41,44 @@
       const marker=document.createComment('single-page position');node.before(marker);return {node,marker,side};
     })))};
   });
-  let spreadMounted = false;
+  // The same profile moves between a mobile page and the right desktop leaf.
+  const story = document.getElementById('story');
+  const bonnie = document.createElement('section');
+  bonnie.className = 'book-page content-page book-story';
+  bonnie.id = 'bonnie';
+  bonnie.setAttribute('aria-labelledby', 'name-bonnie');
+  bonnie.innerHTML = '<div class="page-content" tabindex="0" aria-label="宛瑩的介紹"><div class="personality-pair"></div></div>';
+  bonnie.append(story.querySelector('.page-actions').cloneNode(true));
+  const sunny = spreadGroups[0].nodes.find(item => item.side === 'right');
+  bonnie.querySelector('.personality-pair').append(sunny.marker, sunny.node);
+  let spreadMounted = null;
+  function syncProfiles(desktop) {
+    const current = pages[active];
+    if (desktop) {
+      bonnie.remove();
+      if (pages.includes(bonnie)) {
+        pages.splice(2, 1);
+        headings.splice(2, 1);
+      }
+    } else {
+      story.after(bonnie);
+      pages.splice(2, 0, bonnie);
+      headings.splice(2, 0, document.getElementById('name-bonnie'));
+    }
+    active = pages.indexOf(desktop && current === bonnie ? story : current);
+    lastPage = pages.length - 1;
+    pages.forEach((page, i) => {
+      page.dataset.bookPage = i;
+      page.style.zIndex = String(pages.length - i);
+      page.inert = i !== active;
+      page.setAttribute('aria-hidden', String(i !== active));
+      const footer = page.querySelector('.page-actions');
+      if (!footer) return;
+      footer.querySelector('.page-number').textContent = i + ' / ' + (lastPage - 1);
+      footer.firstElementChild.href = '#' + pages[i-1].id;
+      footer.lastElementChild.href = '#' + pages[i+1].id;
+    });
+  }
   function syncSpreads() {
     const desktop = window.innerWidth >= 1000;
     if (desktop === spreadMounted) return desktop;
@@ -58,7 +94,7 @@
         group.nodes.forEach(item => leaves[item.side].append(item.node));
         if (!group.top?.length) leaves.top.remove();
         group.page.prepend(body); group.body = body;
-      } else {
+      } else if (group.body) {
         group.nodes.forEach(item => item.marker.after(item.node));
         group.body.remove(); group.body = null;
         group.page.querySelectorAll('.page-actions,.page-folio').forEach(footer => {
@@ -66,6 +102,7 @@
         });
       }
     });
+    syncProfiles(desktop);
     spreadMounted = desktop;
     book.classList.toggle('has-spreads', desktop && spreadGroups.length > 0);
     if (focused !== document.body && document.activeElement !== focused && focused?.isConnected) focused.focus({preventScroll: true});
@@ -238,6 +275,7 @@
     const previous = layout.entries?.[active];
     const local = previous ? window.scrollY - layout.start - previous.enter : 0;
     const preserveReading = active > 0 && previous && local >= 0 && (active === lastPage || local <= previous.read) && !animationFrame;
+    const oldMode = spreadMounted;
     const desktop = syncSpreads();
     const top = window.innerWidth <= 760 ? 16 : 24;
     const scene = Math.max(300, viewportHeight - top - 24);
@@ -276,7 +314,9 @@
       top: (scene - openWidth * 1.5) / 2};
     layout = {desktop, open, back: backGeometry, scene, zoom, turn, coverRead, entries, end, heights, height, paper: geometry, width,
       start: window.scrollY + book.getBoundingClientRect().top - top};
-    if (preserveReading) {
+    if (oldMode !== null && oldMode !== desktop && active > 0) {
+      window.scrollTo({ top: chapterPosition(active), behavior: 'instant' });
+    } else if (preserveReading) {
       const nextLocal = active === lastPage ? local : clamp(local, 0, entries[active].read);
       const nextTop = layout.start + entries[active].enter + nextLocal;
       if (Math.abs(window.scrollY - nextTop) > 1) window.scrollTo({ top: nextTop, behavior: 'instant' });
@@ -526,7 +566,7 @@
     if (continueSnap) { manualScroll = true; scheduleSettle(); }
   }, {passive: true});
   window.addEventListener('hashchange', () => {
-    const index = pages.findIndex(page => `#${page.id}` === location.hash);
+    const index = pages.findIndex(page => `#${page.id}` === (spreadMounted && location.hash === '#bonnie' ? '#story' : location.hash));
     if (index !== -1) goToPage(index);
   });
   reducedMotion.addEventListener('change', () => {
@@ -537,11 +577,12 @@
 
   const observer = new ResizeObserver(requestMeasure);
   pages.forEach(page => observer.observe(page));
+  observer.observe(bonnie);
   document.fonts?.ready.then(requestMeasure);
   measure();
   window.addEventListener('pageshow', () => requestAnimationFrame(() => {
     measure();
-    const initialPage = pages.findIndex(page => `#${page.id}` === location.hash);
+    const initialPage = pages.findIndex(page => `#${page.id}` === (spreadMounted && location.hash === '#bonnie' ? '#story' : location.hash));
     if (initialPage !== -1) {
       window.scrollTo({ top: chapterPosition(initialPage), behavior: 'instant' });
       render();

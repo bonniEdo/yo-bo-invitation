@@ -900,3 +900,49 @@ h3,h3 *{color:#3569a8!important}
   height: auto;
   pointer-events: none;
 }
+
+/* The cover itself is the link. No floating control beyond the paper. */
+#invitation .open-invitation { position:absolute; inset:0; z-index:10; }
+#invitation .open-invitation:focus-visible { outline:2px solid #956c48; outline-offset:-4px; }
+@media (max-width:999px) {
+  #invitation-book .book-story .page-content { padding: 14px; display:grid; align-items:center; }
+  #invitation-book .book-story .duo-heading { font-size:22px; line-height:1.35; margin:0 0 12px; }
+  #invitation-book .book-story .duo-heading br:first-child { display:none; }
+  #invitation-book .book-story .eyebrow { display:none; }
+  #invitation-book .book-story .personality-pair { display:block; width:100%; margin:0; }
+  #invitation-book .book-story .personality {
+    display:flex; flex-direction:column; align-items:center; text-align:center;
+    width:100%; margin:0; padding:18px 0; gap:12px; border-inline:0;
+  }
+  #invitation-book .book-story .personality-avatar { width:96px; height:96px; margin:0; border:0; }
+  #invitation-book .book-story .personality-name { font-size:34px; line-height:1.25; justify-content:center; }
+  #invitation-book .book-story .personality-type { margin:0; font-size:19px; }
+  #invitation-book .book-story :is(.personality-copy,.personality-extra) {
+    font-size:clamp(19px,5.6vw,24px); line-height:1.6; text-align:center;
+    max-width:100%; min-height:0; margin:0; text-wrap:balance;
+  }
+  #invitation-book .book-story .profile-toggle { font-size:20px; min-height:44px; }
+}
+@media (max-width:999px) {
+  #invitation-book .book-story .personality {
+    background:none; box-shadow:none; transform:none; border-radius:0;
+    border-block:1px solid var(--rule);
+  }
+  #invitation-book .book-story .personality-name { display:flex; align-items:baseline; gap:8px; }
+  #invitation-book .book-story .personality-name small { font-size:20px; margin:0; }
+  #invitation-book .book-story .personality-extra { max-width: 16em; }
+  #invitation-book .book-story .reading-fit { min-width:0; }
+}
+
+/* Story reader */
+#story-dialog .story-reader-body { padding:clamp(16px,5vw,40px); }
+#story-dialog .story-chapter { max-width:32em; margin:32px auto 0; padding-top:24px; }
+#story-dialog .chapter-number { font:italic 24px/1.2 Georgia,serif; color:#986943; }
+#story-dialog .story-chapter h3 {
+  margin:8px 0 18px; line-height:1.45; font-size:clamp(23px,5.8vw,30px); text-wrap:balance;
+}
+#story-dialog .story-chapter p {
+  font-size:clamp(18px,4.8vw,21px); line-height:1.8; margin:0 0 1em;
+  line-break:strict; overflow-wrap:break-word; text-wrap:pretty;
+}
+#story-dialog .story-reader-body .story-reader-lead { text-align:center!important; line-height:1.85; }

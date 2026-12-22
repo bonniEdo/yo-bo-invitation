@@ -33,11 +33,20 @@
     if (!light) { light = document.createElement('span'); light.className='photo-golden-light'; light.setAttribute('aria-hidden','true'); photo.append(light); }
     animate(light, [{transform:'translateX(-120%)',opacity:0},{opacity:.55,offset:.45},{transform:'translateX(120%)',opacity:0}], {duration:1000,easing:'ease-in-out'});
   }
+  // Put the destination immediately under the dragged card in either direction.
+  function stack(direction) {
+    frames.forEach((frame, i) => {
+      const order = ((i - index) * direction + frames.length) % frames.length;
+      frame.style.setProperty('--card-order', order);
+      frame.classList.toggle('is-next-card', order === 1);
+    });
+  }
   function show(requested, animate = true) {
     if (changing) return;
     if (animate && !reduced.matches) {
       changing = true;
-      const direction = requested < index ? -1 : 1;
+      const direction = (requested - index + frames.length) % frames.length === 1 ? 1 : -1;
+      stack(direction);
       const outgoing = frames[index];
       outgoing.animate([{transform:getComputedStyle(outgoing).transform,opacity:1},{transform:`translateX(${-direction*viewer.clientWidth}px) rotate(${-direction*14}deg)`,opacity:0}],{duration:260,easing:'cubic-bezier(.4,0,.2,1)'}).finished.catch(()=>{}).finally(()=>{
         changing=false;show(requested,false);
@@ -48,10 +57,10 @@
     // Reorder the stacked cards without a horizontal carousel track.
     index = (requested + frames.length) % frames.length;
     track.style.transform = 'none';
+    stack(1);
     frames.forEach((frame, i) => {
-      frame.style.setProperty('--card-order', String((i-index+frames.length)%frames.length));
       frame.classList.toggle('is-current', i === index);
-      frame.classList.toggle('is-next-card', i === (index+1)%frames.length);
+
       frame.inert = i !== index;
       frame.setAttribute('aria-hidden', String(i !== index));
     });
@@ -103,6 +112,11 @@
     if (!gesture.axis && Math.max(Math.abs(dx),Math.abs(dy)) > 8) gesture.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
     if (gesture.axis === "y") return;
     if(Math.abs(dx)>Math.abs(dy) && Math.abs(dx)>8) {
+      const direction = dx < 0 ? 1 : -1;
+      if (gesture.direction !== direction) {
+        gesture.direction = direction;
+        stack(direction);
+      }
       viewer.setPointerCapture(event.pointerId);
       suppressClickUntil=performance.now()+450;
       frames[index].style.transform=`translateX(${dx}px) rotate(${dx/25}deg)`;
@@ -114,11 +128,12 @@
     // A swipe changes the slide; its following synthetic click never zooms.
     if (Math.abs(dx) > 12 || Math.abs(dy) > 12) suppressClickUntil = performance.now() + 450;
     if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.3) show(index + (dx < 0 ? 1 : -1));
+    if (!changing) stack(1);
     frames.forEach(frame=>frame.style.transform='');
     if (viewer.hasPointerCapture(event.pointerId)) viewer.releasePointerCapture(event.pointerId);
     gesture = null;
   }, {passive:true});
-  window.addEventListener('pointercancel', () => { frames.forEach(frame=>frame.style.transform=''); gesture = null; suppressClickUntil = performance.now() + 450; }, {passive:true});
+  window.addEventListener('pointercancel', () => { if (gesture) stack(1); frames.forEach(frame=>frame.style.transform=''); gesture = null; suppressClickUntil = performance.now() + 450; }, {passive:true});
   viewer.addEventListener('dragstart', event => event.preventDefault());
   viewer.querySelectorAll('.story-photo').forEach(photo => {
     photo.tabIndex = 0;
