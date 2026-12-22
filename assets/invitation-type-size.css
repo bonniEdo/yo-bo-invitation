@@ -890,3 +890,13 @@ h3,h3 *{color:#3569a8!important}
   top: 55%;
   transform: scaleX(-1);
 }
+
+.backcover-magazine .wedding-barcode {
+  position: absolute;
+  right: 5%;
+  bottom: 4%;
+  z-index: 2;
+  width: 40%;
+  height: auto;
+  pointer-events: none;
+}

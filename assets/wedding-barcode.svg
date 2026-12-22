@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 80" fill="#433728">
+  <rect width="180" height="80" rx="3" fill="#fffaf0"/>
+  <g stroke="#433728" stroke-width="2">
+    <path d="M13 11v38m5-38v38m11-38v38m4-38v38m13-38v38m8-38v38m4-38v38m11-38v38m6-38v38m12-38v38m5-38v38m12-38v38m5-38v38m10-38v38m4-38v38m9-38v38m12-38v38m8-38v38m11-38v38m4-38v38"/>
+    <path stroke-width="5" d="M23 11v38m16-38v38m25-38v38m17-38v38m17-38v38m16-38v38m24-38v38m19-38v38"/>
+    <path stroke-width="1" d="M49 11v38m23-38v38m55-38v38m21-38v38"/>
+  </g>
+  <circle cx="90" cy="30" r="15" fill="#fffaf0"/>
+  <path fill="#b75a47" d="M90 39C86 35 77 29 82 24Q86 20 90 25Q94 20 98 24C103 29 94 35 90 39"/>
+  <text x="90" y="68" text-anchor="middle" font-family="monospace" font-size="15" letter-spacing="1">W&amp;B · 2027.06.19</text>
+</svg>
