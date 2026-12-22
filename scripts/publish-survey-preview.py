@@ -13,7 +13,8 @@ if target == source or not (target / '.git').exists():
     parser.error('Use a separate git checkout of main as --target.')
 output = target / 'survey-preview'
 (output / 'assets').mkdir(parents=True, exist_ok=True)
-files = ['index.html', 'survey-config.js', 'assets/survey.css', 'assets/survey-type-size.css', 'assets/survey.js', 'assets/survey-snow-couple.jpg', 'assets/wedding-fonts.css', 'assets/fonts/KaiseiOpti-Regular.ttf', 'assets/fonts/KaiseiOpti-OFL.txt']
+images = ['assets/snow-640.webp', 'assets/snow-960.webp', 'assets/snow-1477.webp', 'assets/story-confetti-share.jpg']
+files = [*images, 'index.html', 'survey-config.js', 'assets/survey.css', 'assets/survey-type-size.css', 'assets/survey.js', 'assets/survey-snow-couple.jpg', 'assets/wedding-fonts.css', 'assets/fonts/KaiseiOpti-Regular.ttf', 'assets/fonts/KaiseiOpti-OFL.txt']
 version = hashlib.sha256(b''.join((source / item).read_bytes() for item in files)).hexdigest()[:12]
 html = (source / 'index.html').read_text()
 html = html.replace('<meta name="theme-color"', '<meta name="robots" content="noindex,nofollow"><meta name="theme-color"')
@@ -26,6 +27,6 @@ font_css = (source / 'assets/wedding-fonts.css').read_text().replace("url('fonts
 (target / 'assets/fonts').mkdir(parents=True, exist_ok=True)
 for name in ['KaiseiOpti-Regular.ttf', 'KaiseiOpti-OFL.txt']:
     (target / 'assets/fonts' / name).write_bytes((source / 'assets/fonts' / name).read_bytes())
-for item in ['survey-config.js', 'assets/survey-type-size.css', 'assets/survey.js', 'assets/survey-snow-couple.jpg']:
+for item in [*images, 'survey-config.js', 'assets/survey-type-size.css', 'assets/survey.js', 'assets/survey-snow-couple.jpg']:
     (output / item).write_bytes((source / item).read_bytes())
 print('Exported preview to', output)

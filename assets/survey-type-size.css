@@ -240,3 +240,22 @@ legend>span,.field>label>span{display:inline-block;white-space:nowrap}
  .title-hearts i{animation-name:title-heart-float-desktop}
  @keyframes title-heart-float-desktop{0%{opacity:0;transform:translateY(0) scale(.7) rotate(-12deg)}20%{opacity:.75}100%{opacity:0;transform:translateY(-40px) scale(1.25) rotate(12deg)}}
 }
+
+/* Keep the original lettering while allowing longer replies to wrap. */
+#survey-form .choices label:has(input[name="attendance"]) > span {
+  min-width: 0;
+  white-space: normal;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  #survey-dialog .modal-header { align-items: center; gap: 8px; padding: 12px; }
+  #survey-dialog .modal-header h2 { font-size: clamp(26px, 8vw, 38px); }
+  #survey-dialog .modal-body { padding: 16px 12px max(22px, env(safe-area-inset-bottom)); }
+  #survey-form .choices label { min-height: 48px; }
+  #survey-form :is(input,select,textarea) { min-width: 0; max-width: 100%; }
+  .shuttle-note h2, .shuttle-line, .day-grid .venue-address { white-space: normal; text-wrap: balance; }
+}
+@media (min-width: 601px) and (max-width: 1000px) {
+  .day-grid .venue-address { white-space: normal; text-wrap: balance; }
+}
