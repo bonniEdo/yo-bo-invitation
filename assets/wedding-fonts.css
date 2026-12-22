@@ -1,17 +1,8 @@
 @font-face{font-family:'Star Panda Kids';src:url('https://raw.githubusercontent.com/cyberinkflow/StarPandaKidsFonts/1934d8585394d1f0b7b148f25696c121679ef725/StarPandaKidsBeta2.1.otf') format('opentype');font-display:swap;font-weight:400}
-:root{--zh:"PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",system-ui,sans-serif;--latin:var(--zh);--sans:var(--zh);--serif:var(--zh);--font:var(--zh)}
+:root{--zh:'Star Panda Kids','LXGW WenKai TC',WenKai,serif;--latin:var(--zh);--sans:var(--zh);--serif:var(--zh);--font:var(--zh)}
 /* Preserve the original supplied glyph weight without synthetic bold or strokes. */
 body,body *{font-weight:400!important;font-synthesis:none;-webkit-text-stroke:0}
 
-/* Keep the handwritten lettering on the magazine covers. */
-.invitation-paper, .cover-ink, .backcover-magazine {
-  --zh: 'Star Panda Kids', 'PingFang TC', sans-serif;
-  --latin: var(--zh);
-  font-family: var(--zh);
-}
-body .content-page, body dialog, body .action-control {
-  font-family: var(--zh);
-}
 body #details :is(.venue-address, .venue-room, .time-row, .text-action, .button),
 body .story-reader-body p {
   font-size: clamp(18px, 1.15rem, 22px);
