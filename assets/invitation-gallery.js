@@ -41,14 +41,15 @@
       frame.classList.toggle('is-next-card', order === 1);
     });
   }
-  function show(requested, animate = true) {
+  function show(requested, animate = true, swipeDirection) {
     if (changing) return;
     if (animate && !reduced.matches) {
       changing = true;
       const direction = (requested - index + frames.length) % frames.length === 1 ? 1 : -1;
       stack(direction);
+      const exit = swipeDirection ?? -direction;
       const outgoing = frames[index];
-      outgoing.animate([{transform:getComputedStyle(outgoing).transform,opacity:1},{transform:`translateX(${-direction*viewer.clientWidth}px) rotate(${-direction*14}deg)`,opacity:0}],{duration:260,easing:'cubic-bezier(.4,0,.2,1)'}).finished.catch(()=>{}).finally(()=>{
+      outgoing.animate([{transform:getComputedStyle(outgoing).transform,opacity:1},{transform:`translateX(${exit*viewer.clientWidth}px) rotate(${exit*14}deg)`,opacity:0}],{duration:260,easing:'cubic-bezier(.4,0,.2,1)'}).finished.catch(()=>{}).finally(()=>{
         changing=false;show(requested,false);
         frames[index].animate([{transform:'translateY(10px) scale(.96)'},{transform:'none'}],{duration:240,easing:'ease-out'});
       });
@@ -112,11 +113,6 @@
     if (!gesture.axis && Math.max(Math.abs(dx),Math.abs(dy)) > 8) gesture.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
     if (gesture.axis === "y") return;
     if(Math.abs(dx)>Math.abs(dy) && Math.abs(dx)>8) {
-      const direction = dx < 0 ? 1 : -1;
-      if (gesture.direction !== direction) {
-        gesture.direction = direction;
-        stack(direction);
-      }
       viewer.setPointerCapture(event.pointerId);
       suppressClickUntil=performance.now()+450;
       frames[index].style.transform=`translateX(${dx}px) rotate(${dx/25}deg)`;
@@ -127,13 +123,12 @@
     const dx = event.clientX - gesture.x, dy = event.clientY - gesture.y;
     // A swipe changes the slide; its following synthetic click never zooms.
     if (Math.abs(dx) > 12 || Math.abs(dy) > 12) suppressClickUntil = performance.now() + 450;
-    if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.3) show(index + (dx < 0 ? 1 : -1));
-    if (!changing) stack(1);
+    if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.3) show(index + 1, true, Math.sign(dx));
     frames.forEach(frame=>frame.style.transform='');
     if (viewer.hasPointerCapture(event.pointerId)) viewer.releasePointerCapture(event.pointerId);
     gesture = null;
   }, {passive:true});
-  window.addEventListener('pointercancel', () => { if (gesture) stack(1); frames.forEach(frame=>frame.style.transform=''); gesture = null; suppressClickUntil = performance.now() + 450; }, {passive:true});
+  window.addEventListener('pointercancel', () => { frames.forEach(frame=>frame.style.transform=''); gesture = null; suppressClickUntil = performance.now() + 450; }, {passive:true});
   viewer.addEventListener('dragstart', event => event.preventDefault());
   viewer.querySelectorAll('.story-photo').forEach(photo => {
     photo.tabIndex = 0;
@@ -146,6 +141,48 @@
     if (img) img.draggable = false;
   });
   const dialog = document.getElementById('photo-dialog');
+  const enlarged = document.getElementById('photo-full');
+  enlarged.draggable = false;
+  enlarged.style.touchAction = 'pinch-zoom';
+  let drag = null;
+  enlarged.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0 || closingPhoto) return;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    enlarged.setPointerCapture(event.pointerId);
+  });
+  enlarged.addEventListener('pointermove', event => {
+    if (drag?.id !== event.pointerId || reduced.matches) return;
+    const dx = event.clientX - drag.x;
+    if (Math.abs(dx) > 8) {
+      enlarged.getAnimations().forEach(a => a.cancel());
+      enlarged.style.transform = 'translateX(' + dx + 'px)';
+    }
+  });
+  function clearDrag() {
+    enlarged.style.transform = '';
+    drag = null;
+  }
+  enlarged.addEventListener('lostpointercapture', clearDrag);
+  dialog.addEventListener('close', clearDrag);
+  enlarged.addEventListener('pointerup', event => {
+    if (drag?.id !== event.pointerId) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    clearDrag();
+    if (closingPhoto || Math.abs(dx) < 45 || Math.abs(dx) <= Math.abs(dy) * 1.3) return;
+    // Either swipe advances. Keep the underlying card and close target in sync.
+    const nextImage = frames[(index + 1) % frames.length].querySelector('.story-photo img');
+    if (!nextImage) return;
+    show(index + 1, false);
+    sourcePhoto = nextImage;
+    enlarged.src = nextImage.src;
+    enlarged.alt = nextImage.alt;
+    if (!reduced.matches) {
+      enlarged.animate([{transform:'translateX(' + (-Math.sign(dx) * 24) + '%)', opacity:.4},
+        {transform:'none', opacity:1}], {duration:220, easing:'ease-out'});
+    }
+  });
+
   function closePhoto(event) {
     if (!sourcePhoto || reduced.matches) return;
     event.preventDefault(); event.stopImmediatePropagation();
@@ -156,7 +193,14 @@
     const animation = full.animate([{transform:'none',opacity:1},{transform:`translate(${end.x-start.x}px,${end.y-start.y}px) scale(${end.width/start.width},${end.height/start.height})`,opacity:.2}],{duration:450,easing:'cubic-bezier(.4,0,.2,1)'});
     animation.finished.catch(() => {}).finally(() => { dialog.close(); closingPhoto=false; sourcePhoto=null; });
   }
-  document.getElementById('photo-close').addEventListener('click', closePhoto, true);
+  const closeButton = document.getElementById('photo-close');
+  // A fast swipe can suppress the next synthetic click on touch screens.
+  closeButton.addEventListener('pointerup', event => {
+    if (event.pointerType !== 'touch' || !event.isPrimary || document.elementFromPoint(event.clientX, event.clientY) !== closeButton) return;
+    if (reduced.matches) dialog.close();
+    else closePhoto(event);
+  });
+  closeButton.addEventListener('click', closePhoto, true);
   dialog.addEventListener('cancel', closePhoto);
   dialog.addEventListener('click', event => { if(event.target===dialog) closePhoto(event); }, true);
   const observer = new IntersectionObserver(entries => {
