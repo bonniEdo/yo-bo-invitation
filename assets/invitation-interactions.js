@@ -117,7 +117,7 @@
     context.fillStyle = '#30382b'; context.textAlign = 'center'; context.textBaseline = 'middle';
     context.font = '42px "Star Panda Kids", "LXGW WenKai TC"'; context.fillText('✷', width / 2, height / 2 - 42);
     context.font = '400 38px "Star Panda Kids", "LXGW WenKai TC"'; context.fillText('點一下 開刮！', width / 2, height / 2 + 7);
-    context.font = '400 30px "Star Panda Kids", "LXGW WenKai TC"';
+    context.font = '400 20px "Star Panda Kids", "LXGW WenKai TC"';
     const words = 'A LITTLE LOVE, RESERVED FOR YOU'.split(' ');
     const lines = []; let line = '';
     words.forEach(word => {
@@ -126,7 +126,7 @@
       else line = next;
     });
     if (line) lines.push(line);
-    lines.forEach((text, i) => context.fillText(text, width / 2, height / 2 + 52 + i * 38));
+    lines.forEach((text, i) => context.fillText(text, width / 2, height / 2 + 48 + i * 24));
     context.strokeStyle = '#000';
     strokes.forEach(erase);
   }

@@ -20,7 +20,7 @@
   const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
   const soften = t => t * t * t * (t * (t * 6 - 15) + 10);
   const mix = (from, to, amount) => from + (to - from) * amount;
-  let viewportWidth = window.innerWidth, viewportHeight = window.innerHeight;
+  let viewportWidth = document.documentElement.clientWidth, viewportHeight = document.documentElement.clientHeight;
   let layout = {}, frame = 0, measureFrame = 0, active = -1;
   let animationFrame = 0, animationTarget = null, wholeFlip = null, modalLocked = false;
   let settleTimer = 0, touchActive = false, manualScroll = false, scrollDirection = 1, previousScroll = window.scrollY, snapping = false;
@@ -227,6 +227,7 @@
     const turn = Math.max(640, Math.round(scene * 1.35));
     const pause = Math.max(180, Math.round(scene * 0.3));
     book.style.setProperty('--scene-height', `${scene}px`);
+    book.classList.toggle("compact-details", viewportHeight <= 810);
     fitReadingPages();
     const heights = pages.map(page => page.offsetHeight);
     const coverRead = Math.max(0, heights[0] - scene);
@@ -497,10 +498,10 @@
   });
   book.addEventListener('click', event => { if(event.target.closest('.profile-toggle')) requestAnimationFrame(requestMeasure); });
   window.addEventListener('resize', () => {
-    // iPhone toolbars change height during a swipe. Keep the reading geometry
-    // until a real resize/orientation change, rather than jumping under a finger.
-    const width = window.innerWidth, height = window.innerHeight;
-    if (width === viewportWidth && width <= 760 && Math.abs(height - viewportHeight) < viewportHeight * 0.25) return;
+    // Keep geometry stable when mobile toolbars retract, but refit when they
+    // return so navigation stays inside the visible viewport.
+    const width = document.documentElement.clientWidth, height = document.documentElement.clientHeight;
+    if (width === viewportWidth && width <= 760 && height >= viewportHeight && height - viewportHeight < viewportHeight * 0.25) return;
     viewportWidth = width; viewportHeight = height;
     const continueSnap = snapping || manualScroll || Boolean(animationFrame);
     cancelAnimation(); requestMeasure();

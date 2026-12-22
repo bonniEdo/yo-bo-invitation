@@ -786,3 +786,62 @@ h3,h3 *{color:#3569a8!important}
 
 #thanks .attendance-reminder{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:14px}
 #thanks .attendance-reminder p{margin:0;flex:none;width:100%;text-align:center!important}
+
+/* Keep the venue pin centered in the visible map, above the navigation link. */
+#details .venue-card #venue-map-frame { height: 100%; width: 100%; }
+@media (max-width: 999px) {
+  html { -webkit-text-size-adjust: 100%; }
+  #invitation-book #details .time-row { width: 100%; max-width: 360px; }
+  #details .time-row > div > span { white-space: nowrap; }
+  #invitation-book #details .venue-map {
+    height: clamp(164px, calc(var(--scene-height) * .24), 220px);
+    margin-top: 6px;
+  }
+  #details .venue-map-link { padding: 6px; }
+  #details .venue-map-link .venue-map-action { min-height: 44px; padding: 5px 14px; }
+  #invitation-book #details .page-content { padding: 6px 14px; }
+  #invitation-book #details .detail-card { padding: 4px 0; }
+  #invitation-book #details .section-heading { margin-bottom: 4px; }
+  #details #calendar-button { min-height: 44px; padding-block: 5px; }
+  #details .time-card .date-unit { line-height: 1.2; }
+  #thanks .page-content { padding: 8px 16px; }
+  #thanks .page-content .reading-fit { gap: 12px; }
+  #thanks .attendance-reminder { padding: 6px 0 10px; }
+  #thanks .attendance-reminder p { line-height: 1.45; margin: 4px auto; }
+  #thanks .scratch-card { height: auto; min-height: 0; }
+  #thanks .scratch-prize { min-height: 220px; padding: 14px 8px; }
+  #thanks .scratch-prize .scratch-message { font-size: 34px; margin: 6px 0; }
+  #thanks .scratch-message > span { font-size: 14px; margin-top: 2px; }
+  #thanks .scratch-prize .scratch-redemption,
+  #thanks .scratch-redemption strong { font-size: 17px; line-height: 1.45; }
+}
+/* Leave space for Safari's toolbars without shrinking the map or tap targets. */
+@media (max-width: 999px) {
+  .compact-details #details .section-heading > div { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .compact-details #details .time-card { display: block; text-align: center; }
+  #invitation-book.compact-details #details .time-card h3 { display: inline-flex; vertical-align: middle; margin: 2px 0; }
+  #invitation-book.compact-details #details .detail-weekday { display: inline-block; vertical-align: middle; margin: 0 0 0 8px; font-size: 18px; }
+  #invitation-book.compact-details #details .time-row { margin: 2px auto; }
+  #invitation-book.compact-details #details .details-grid { gap: 2px; }
+}
+
+/* Nameplates follow the positions in the courtyard portrait. */
+.book-cover .cover-portrait.has-photo img { object-position: center 12%; }
+.book-cover .paper-content .cover-person {
+  align-items: center;
+  gap: 0;
+  background: rgb(255 250 235 / 90%);
+  border-radius: 5px;
+  padding: 1.2cqw 3cqw;
+  box-shadow: 0 2px 8px #39281324;
+}
+.book-cover .paper-content .cover-person .cover-ink {
+  color: #493525;
+  text-shadow: none;
+  line-height: 1.15;
+}
+.book-cover .paper-content .cover-person strong { font-size: 8cqw; }
+.book-cover .paper-content .cover-person small { font-size: 6cqw; }
+.book-cover .paper-content .cover-person-walker { left: 13%; top: 10%; }
+.book-cover .paper-content .cover-person-bonnie { right: 23%; top: 46%; }
+.book-enabled body .paper-flight .paper-title { font-size: min(13cqw, 48px); }
