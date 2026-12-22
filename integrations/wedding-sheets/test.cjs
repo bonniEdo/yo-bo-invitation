@@ -1,0 +1,48 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const script=fs.readFileSync(__dirname+'/Wedding.gs','utf8');
+const html=fs.readFileSync(__dirname+'/Invite.html','utf8');
+new Function('require','html',script+'\n;('+test.toString()+')(require,html)')(require,html);
+function test(require,html){
+ const assert=require('node:assert/strict');
+ const uid='12345678-1234-4234-9234-123456789abc';
+ const guest=['測試','朋友','你好',3,true,uid,'','','2',false];
+ const raw=[['時間','姓名','狀態','人數','留言'],[new Date(1),'測試','肯定去的辣','2 位','舊留言\n【基隆遊覽車】需要搭乘，1 位'],[new Date(2),'匿名','肯定去的辣','1 位','舊版']];
+ const sheets=W_COLS.map(head=>[head]);sheets[0].push(guest);
+ function sheet(data,id){return {
+  getSheetId:()=>id,getLastRow:()=>data.length,getMaxRows:()=>1000,
+  appendRow:r=>data.push(r),
+  getRange:(y,x,n,m)=>({
+   getValues:()=>data.slice(y-1,y-1+n).map(r=>r.slice(x-1,x-1+m)),
+   setValues:arr=>arr.forEach((row,i)=>{data[y+i-1]??=[];data[y+i-1].splice(x-1,m,...row)}),
+   clearContent:()=>data.splice(y-1,n)
+  })
+ }}
+ const book={getSheetById:id=>sheet(id===W_SOURCE?raw:sheets[id-10],id)};
+ global.PropertiesService={getScriptProperties:()=>({getProperty:k=>String(10+Number(k.split('.').pop()))})};
+ global.ScriptApp={getService:()=>({getUrl:()=>'https://example.org/exec'})};
+ global.SpreadsheetApp={openById:()=>book,flush(){}};
+ global.LockService={getScriptLock:()=>({waitLock(){},releaseLock(){}})};
+ weddingBuild_(book);
+ assert.equal(guest[7],'出席');assert.equal(guest[6].split('=')[1],uid);
+ assert.deepEqual(sheets[3][1].slice(2,4),[1,1]);assert.equal(sheets[3][2][4],'待確認');
+ const d={token:uid,state:'出席',count:'3',veg:'1',out:'2',back:'1',chairs:'1',dishes:'2',format:'電子＋紙本',address:'測試地址',note:'=1+2'};
+ assert.throws(()=>weddingReply({...d,out:4}));
+ assert.throws(()=>weddingReply({...d,address:''}));
+ assert.throws(()=>weddingReply({...d,token:'wrong'}));
+ weddingReply(d);
+ assert.deepEqual(sheets[2][1].slice(3,11),[3,2,1,1,2,'來回',2,1]);
+ assert.equal(sheets[4][1][2],'測試地址');
+ assert.equal(sheets[5][9][1],2);assert.equal(sheets[5][10][1],1);
+ assert.equal(sheets[2].length,3);
+ weddingReply({...d,state:'不出席'});assert.equal(sheets[4].length,1);
+ assert.equal(sheets[5][9][1],0);assert.equal(sheets[1].length,3);
+ guest[4]=false;weddingReply(d);assert.equal(sheets[5][10][1],0);
+ guest[9]=true;assert.throws(()=>weddingReply(d));weddingBuild_(book);assert.equal(guest[6],'');
+ assert.equal(raw.length,3);
+ console.log('PASS - legacy import, split bus counts, validation, matching, resubmission, paper list, disabled invitation');
+ const render=html.split(/(<\?[\s\S]*?\?>)/).map(v=>v.startsWith('<?=')?'s+=('+v.slice(3,-2)+');':v.startsWith('<?')?v.slice(2,-2):'s+='+JSON.stringify(v)+';').join('\n');
+ const tpl=new Function('display','note','token','count','bus','let s="";'+render+';return s');
+ const sample=tpl('測試','你好',uid,3,true);
+ assert(sample.includes('name="out"'));assert(!tpl('測試','你好',uid,3,false).includes('name="out"'));
+ if(process.argv[2])require('fs').writeFileSync(process.argv[2],sample);
+}

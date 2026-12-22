@@ -17,3 +17,7 @@
 Google Apps Script 網頁應用程式回應可能經過 `script.googleusercontent.com` 重新導向；網路政策須允許 Google 的必要端點。前端用不觸發預檢的 `text/plain` JSON POST，實際公開部署與跨來源回應仍須驗證。不得用 `no-cors` 模式代替端點的真實收件確認。
 
 設定後端也會再次限制：出席 1–4、素食 0–出席人數、兒童椅 0–min(2, 出席人數)。目前程式已備妥，但尚未取得擁有者部署網址，不能宣稱已上線或已通過真實 Google 收件測試。
+
+## 個人化邀請與接駁統計
+
+[試算表設定說明](wedding-sheets/README.md)包含獨立的 Apps Script 表單。請使用名單產生的專屬連結，不要將它填入現有的 `rsvpEndpoint`。推送到 GitHub 不會部署 Google Apps Script。
