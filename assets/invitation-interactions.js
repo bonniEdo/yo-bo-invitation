@@ -219,7 +219,9 @@
       slot.classList.add('has-photo');
     });
     img.addEventListener('error', () => img.remove());
-    img.src = url.href; slot.append(img);
+    if (Number(slot.dataset.photo) === 0) img.src = url.href;
+    else img.dataset.src = url.href;
+    slot.append(img);
   });
   document.querySelectorAll('.photo-open').forEach(button => {
     button.addEventListener('click', () => {

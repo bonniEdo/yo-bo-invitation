@@ -78,11 +78,20 @@
     return clamp(offset - entry.enter, 0, entry.read);
   }
 
+  // Stacked pages overlap the viewport, so native lazy loading starts too early.
+  let innerImagesLoaded = false;
   function render() {
     frame = 0;
     if (modalLocked) return;
     const offset = window.scrollY - layout.start;
     const zoom = soften(clamp((offset - layout.coverRead) / layout.zoom));
+    if (!innerImagesLoaded && offset > 0) {
+      innerImagesLoaded = true;
+      book.querySelectorAll('img[data-src]').forEach(img => {
+        img.src = img.dataset.src;
+        delete img.dataset.src;
+      });
+    }
     const turns = layout.entries.map((entry, index) => index === lastPage ? 0 : soften(clamp((offset - entry.turnStart) / layout.turn)));
     const reads = pages.map((_, index) => index === 0 ? clamp(offset, 0, layout.coverRead) : readOffset(index, offset));
     const coverRead = reads[0];
@@ -270,7 +279,8 @@
       const css=getComputedStyle(container);
       const available=container.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom);
       const natural=inner.scrollHeight;
-      const scale=Math.min(1,available/Math.max(1,natural));
+      // Keep event information at reading size and let short screens scroll.
+      const scale = container.closest('#details') ? 1 : Math.min(1, available / Math.max(1, natural));
       inner.style.transform=`scale(${scale})`;
       container.dataset.fitScale=String(scale);
     });

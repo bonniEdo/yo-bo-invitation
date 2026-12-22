@@ -1,4 +1,57 @@
-@font-face{font-family:'Star Panda Kids';src:url('https://raw.githubusercontent.com/cyberinkflow/StarPandaKidsFonts/1934d8585394d1f0b7b148f25696c121679ef725/StarPandaKidsBeta2.1.otf') format('opentype');font-display:block;font-weight:400}
-:root{--zh:'Star Panda Kids','LXGW WenKai TC',WenKai,serif;--latin:var(--zh);--sans:var(--zh);--serif:var(--zh);--font:var(--zh)}
+@font-face{font-family:'Star Panda Kids';src:url('https://raw.githubusercontent.com/cyberinkflow/StarPandaKidsFonts/1934d8585394d1f0b7b148f25696c121679ef725/StarPandaKidsBeta2.1.otf') format('opentype');font-display:swap;font-weight:400}
+:root{--zh:"PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",system-ui,sans-serif;--latin:var(--zh);--sans:var(--zh);--serif:var(--zh);--font:var(--zh)}
 /* Preserve the original supplied glyph weight without synthetic bold or strokes. */
 body,body *{font-weight:400!important;font-synthesis:none;-webkit-text-stroke:0}
+
+/* Keep the handwritten lettering on the magazine covers. */
+.invitation-paper, .cover-ink, .backcover-magazine {
+  --zh: 'Star Panda Kids', 'PingFang TC', sans-serif;
+  --latin: var(--zh);
+  font-family: var(--zh);
+}
+body .content-page, body dialog, body .action-control {
+  font-family: var(--zh);
+}
+body #details :is(.venue-address, .venue-room, .time-row, .text-action, .button),
+body .story-reader-body p {
+  font-size: clamp(18px, 1.15rem, 22px);
+  line-height: 1.65;
+  color: #493d35;
+}
+@media (max-width: 999px) {
+  body { overflow-x: clip; }
+}
+.paper-flight .paper-content { container-type: inline-size; }
+.book-enabled body .paper-flight .paper-title {
+  font-size: min(14cqw, 50px);
+  white-space: nowrap;
+}
+.book-enabled body .paper-flight .paper-bottom {
+  font-size: min(3.5cqw, 13px);
+  letter-spacing: .03em;
+  gap: 4px;
+}
+@media (max-width: 999px) {
+  body #details .page-content { padding: 14px 18px; overflow-y: auto; }
+  body #details .section-heading { margin: 0 auto 8px; }
+  body #details .section-heading h2 { font-size: 30px; margin: 0; }
+  body #details .detail-card .detail-top { margin: 0; }
+  body #details .detail-card .detail-top span { font-size: 18px; line-height: 1.35; }
+  body #details .venue-card-copy { padding: 0; }
+  body #details #venue-name { font-size: 27px; line-height: 1.35; }
+  body #details .time-row div { gap: 0; }
+  body #details .detail-card { padding: 8px 0; margin: 0; }
+  body #details .detail-card h3 { font-size: clamp(22px, 6vw, 28px); margin: 6px auto; line-height: 1.35; }
+  body #details .detail-card p { margin: 4px auto; line-height: 1.4; }
+  body #details .time-row { margin: 6px auto; gap: 6px; }
+  body #details .time-row strong { font-size: 32px; line-height: 1.25; }
+  body #details .time-row div span { font-size: 18px; margin: 0; }
+  body #details .venue-map { height: 96px; margin-top: 10px; }
+  body #details .details-grid { gap: 8px; }
+  body .page-actions .action-control { font-size: 18px; padding-inline: 12px; }
+}
+/* Override the book's fixed-page clipping for unscaled event details. */
+#invitation-book #details :is(.page-content, .spread-leaf) {
+  overflow-y: auto !important;
+  touch-action: pan-y pinch-zoom;
+}
