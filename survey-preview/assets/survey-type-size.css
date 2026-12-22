@@ -250,3 +250,62 @@ legend>span,.field>label>span{display:inline-block;white-space:nowrap}
 @media (min-width: 601px) and (max-width: 1000px) {
   .day-grid .venue-address { white-space: normal; text-wrap: balance; }
 }
+
+/* The ribbon travels with the page. Keep content visible without animations. */
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-ribbon {
+    position: fixed;
+    inset: 0 10px auto;
+    z-index: 10;
+    height: 3px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #efb969, #df7670);
+    pointer-events: none;
+    transform: translateX(-100%);
+  }
+  .scroll-ribbon::after {
+    content: "♥";
+    position: absolute;
+    right: -9px;
+    top: 0;
+    width: 18px;
+    text-align: center;
+    font: 18px/1 sans-serif;
+    color: #df7670;
+    text-shadow: 0 1px 2px #fffdf5;
+  }
+  .day-grid > .in-view, .shuttle-note.in-view, .early-rsvp.in-view {
+    animation: survey-rise .55s ease-out;
+  }
+  .shuttle-note.in-view > span {
+    animation: bus-arrival 1s .12s ease-out backwards;
+  }
+  .early-rsvp.in-view .button > span {
+    animation: arrow-nudge .55s .45s ease-in-out 2;
+  }
+  .sun-dot { display: inline-block; animation: party-wiggle .75s .35s ease-in-out; }
+  .portrait:hover img, .portrait:active img { animation: photo-rock .7s ease-in-out; }
+  .early-rsvp .button:hover > span, .early-rsvp .button:focus-visible > span {
+    translate: 5px 0;
+  }
+  .early-rsvp .button > span { transition: translate .2s; }
+  main .button:active { scale: .97; }
+}
+@keyframes survey-rise {
+  from { opacity: .25; transform: translateY(16px); }
+}
+@keyframes bus-arrival {
+  0% { opacity: 0; transform: translateX(-54px); }
+  60% { opacity: 1; transform: translateX(6px) rotate(6deg); }
+  80% { transform: translateX(-2px) rotate(-4deg); }
+}
+@keyframes arrow-nudge { 50% { transform: translateX(6px); } }
+@keyframes party-wiggle {
+  25% { transform: rotate(-7deg) scale(1.06); }
+  55% { transform: rotate(6deg); }
+  80% { transform: rotate(-3deg); }
+}
+@keyframes photo-rock {
+  30% { transform: rotate(-1.5deg); }
+  65% { transform: rotate(1deg); }
+}

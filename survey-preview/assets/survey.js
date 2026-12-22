@@ -6,6 +6,36 @@
   const submit = document.getElementById('submit-button');
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const progress = document.createElement('div');
+  progress.className = 'scroll-ribbon';
+  progress.setAttribute('aria-hidden', 'true');
+  document.body.append(progress);
+
+  function updateProgress() {
+    // Opening the dialog temporarily fixes the body and resets scrollY.
+    if (dialog.open || reducedMotion.matches) return;
+    const range = document.documentElement.scrollHeight - innerHeight;
+    const fraction = range > 0 ? Math.min(1, Math.max(0, scrollY / range)) : 0;
+    progress.style.transform = `translateX(${(fraction - 1) * 100}%)`;
+  }
+  window.addEventListener('scroll', updateProgress, {passive:true});
+  window.addEventListener('resize', updateProgress);
+  window.addEventListener('pageshow', updateProgress);
+  reducedMotion.addEventListener('change', updateProgress);
+  document.fonts.ready.then(updateProgress);
+
+  if ('IntersectionObserver' in window) {
+    const reveal = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        reveal.unobserve(entry.target);
+        if (!reducedMotion.matches) entry.target.classList.add('in-view');
+      }
+    }, {threshold:0.15});
+    document.querySelectorAll('.day-grid > div, .shuttle-note, .early-rsvp')
+      .forEach(section => reveal.observe(section));
+  }
+
   const pageHearts = document.createElement('div');
   const dialogHearts = document.createElement('div');
   [pageHearts, dialogHearts].forEach(layer => {
@@ -131,6 +161,7 @@
     if (!saved) return;
     document.body.style.cssText = saved.css;
     window.scrollTo({top:saved.top,behavior:'instant'});
+    updateProgress();
     saved.trigger.focus({preventScroll:true}); saved = null;
   });
   document.getElementById('survey-close').addEventListener('click', close);
