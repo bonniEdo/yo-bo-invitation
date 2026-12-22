@@ -4,7 +4,7 @@
 
 ## 喜帖與出席意願
 
-GitHub Pages 從 `feature/invitation-rsvp` 根目錄發布。首頁 `index.html` 同時包含翻頁喜帖及出席意願表單，封面和婚宴資訊頁皆可開啟。直接回覆的連結為 https://bonniedo.github.io/yo-bo-invitation/#rsvp 。
+若要發布整合版，請在 GitHub Pages 選擇從 `feature/invitation-rsvp` 根目錄發布。首頁 `index.html` 同時包含翻頁喜帖及出席意願表單，封面和婚宴資訊頁皆可開啟。直接回覆的連結為 https://bonniedo.github.io/yo-bo-invitation/#rsvp 。
 
 `survey-preview/` 保留原本的獨立調查入口。整合頁共用該目錄的 `survey-config.js` 及 `assets/survey.js`，使用 `assets/reply.css` 控制整合版外觀。請勿用舊分支的匯出腳本覆蓋共用程式。測試時攔截 Google 表單 POST，以免送出測試資料。
 
