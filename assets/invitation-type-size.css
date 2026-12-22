@@ -825,23 +825,68 @@ h3,h3 *{color:#3569a8!important}
   #invitation-book.compact-details #details .details-grid { gap: 2px; }
 }
 
-/* Nameplates follow the positions in the courtyard portrait. */
-.book-cover .cover-portrait.has-photo img { object-position: center 12%; }
+.book-enabled body .paper-flight .paper-title { font-size: min(13cqw, 48px); }
+
+@font-face {
+  font-family: 'Great Vibes';
+  src: url('fonts/GreatVibes-Regular.woff2') format('woff2');
+  font-display: swap;
+}
+.book-cover .cover-portrait.has-photo { overflow: hidden; }
+.book-cover .cover-portrait.has-photo img {
+  object-position: center top;
+  transform: scale(1.11);
+  transform-origin: 46% 0;
+}
 .book-cover .paper-content .cover-person {
   align-items: center;
   gap: 0;
-  background: rgb(255 250 235 / 90%);
-  border-radius: 5px;
-  padding: 1.2cqw 3cqw;
-  box-shadow: 0 2px 8px #39281324;
+  isolation: isolate;
+  width: 25cqw;
+}
+.book-cover .paper-content .cover-person-walker {
+  left: 10%; top: 10%; color: #512f1f;
+  --wash: #fff1cf;
+  --shadow: #fff4da;
+}
+.book-cover .paper-content .cover-person-bonnie {
+  right: 18%; top: 46%; color: #fffae9;
+  --wash: #452911;
+  --shadow: #311d14;
+  transform: rotate(4deg);
 }
 .book-cover .paper-content .cover-person .cover-ink {
-  color: #493525;
-  text-shadow: none;
-  line-height: 1.15;
+  color: inherit;
+  text-shadow: 0 1px 3px var(--shadow), 0 0 6px var(--shadow);
+  line-height: 1.1;
 }
-.book-cover .paper-content .cover-person strong { font-size: 8cqw; }
-.book-cover .paper-content .cover-person small { font-size: 6cqw; }
-.book-cover .paper-content .cover-person-walker { left: 13%; top: 10%; }
-.book-cover .paper-content .cover-person-bonnie { right: 23%; top: 46%; }
-.book-enabled body .paper-flight .paper-title { font-size: min(13cqw, 48px); }
+.book-cover .paper-content .cover-person strong { font-size: 9cqw; }
+.book-cover .paper-content .cover-person small {
+  font: 7.6cqw/1.15 'Great Vibes', cursive;
+  letter-spacing: 0;
+}
+.book-cover .cover-person::before {
+  content: '';
+  position: absolute;
+  inset: -12% -20%;
+  z-index: -1;
+  background: radial-gradient(ellipse, var(--wash) 12%, transparent 72%);
+  clip-path: polygon(1% 28%, 24% 16%, 17% 10%, 94% 4%, 86% 17%, 99% 14%, 91% 52%, 96% 57%, 87% 80%, 65% 83%, 76% 87%, 6% 98%, 13% 79%, 2% 80%);
+  opacity: .68;
+  transform: rotate(-10deg);
+}
+.book-cover .cover-person::after {
+  content: '';
+  position: absolute;
+  width: 13cqw;
+  height: 9cqw;
+  top: 89%;
+  left: 65%;
+  background: currentColor;
+  mask: url('cover-flourish.svg') center / contain no-repeat;
+}
+.book-cover .cover-person-bonnie::after {
+  left: -32%;
+  top: 55%;
+  transform: scaleX(-1);
+}
