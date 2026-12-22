@@ -788,7 +788,7 @@ h3,h3 *{color:#3569a8!important}
 #thanks .attendance-reminder p{margin:0;flex:none;width:100%;text-align:center!important}
 
 /* Keep the venue pin centered in the visible map, above the navigation link. */
-#details .venue-card #venue-map-frame { height: 100%; width: 100%; }
+#details .venue-card #venue-map-frame { position: absolute; inset: 0; height: 100%; width: 100%; max-width: 100%; }
 @media (max-width: 999px) {
   html { -webkit-text-size-adjust: 100%; }
   #invitation-book #details .time-row { width: 100%; max-width: 360px; }

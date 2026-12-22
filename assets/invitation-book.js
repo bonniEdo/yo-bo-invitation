@@ -78,6 +78,15 @@
     return clamp(offset - entry.enter, 0, entry.read);
   }
 
+  const mapFrame = document.getElementById('venue-map-frame');
+  // Give WebKit a definite viewport before loading the cross-origin map.
+  function sizeMap() {
+    const box = mapFrame.parentElement;
+    mapFrame.style.width = box.clientWidth + 'px';
+    mapFrame.style.height = box.clientHeight + 'px';
+  }
+  new ResizeObserver(sizeMap).observe(mapFrame.parentElement);
+
   // Stacked pages overlap the viewport, so native lazy loading starts too early.
   let innerImagesLoaded = false;
   function render() {
@@ -184,6 +193,15 @@
       const notOpened = index === lastPage ? closingTurn <= .5 : index === 1 ? zoom < 1 || (!layout.desktop && turns[0] < .5) : turns[index - 1] < (layout.desktop ? .001 : .5);
       const turned = index !== lastPage && turns[index] >= (reducedMotion.matches ? .5 : 1);
       const hidden = notOpened || turned;
+      if (page.id === 'details' && turns[index - 1] === 1 && turns[index] === 0) {
+        // A resting iframe should not be rasterized on a rotating leaf.
+        if (!layout.desktop && !reads[index]) page.style.transform = 'none';
+        if (mapFrame.dataset.src) {
+          sizeMap();
+          mapFrame.src = mapFrame.dataset.src;
+          delete mapFrame.dataset.src;
+        }
+      }
       page.style.visibility = hidden ? 'hidden' : 'visible';
       // Opacity also hides separately composited iframe layers in WebKit.
       page.style.opacity = hidden ? '0' : '1';

@@ -36,7 +36,7 @@
   $('sample-label').hidden = !config.isSample;
   if (config.mapsQuery) {
     $('directions-link').href = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(config.mapsQuery)}`;
-    $('venue-map-frame').src = `https://maps.google.com/maps?q=${encodeURIComponent(config.mapsQuery)}&output=embed&hl=zh-TW`;
+    $('venue-map-frame').dataset.src = `https://maps.google.com/maps?q=${encodeURIComponent(config.mapsQuery)}&output=embed&hl=zh-TW`;
   }
   if (config.mapsUrl) {
     try {
