@@ -21,6 +21,41 @@
       document.querySelector('.hero .description').before(note);
     }
   }
+  function writeCard(name) {
+    const text = document.getElementById('card-name');
+    const chars = Array.from(name.trim());
+    if (!chars.length) return;
+    // Wrap the lines inside the stitched border, using the loaded typeface.
+    for (let size = 22; size >= 12; size--) {
+      text.style.fontSize = size + 'px';
+      const count = Math.floor(57 / (size * 1.15));
+      const lines = [];
+      let line = '';
+      for (const char of chars) {
+        text.textContent = line + char;
+        if (text.getComputedTextLength() > 126) {
+          lines.push(line);
+          line = char;
+          if (lines.length >= count) break;
+        } else line += char;
+      }
+      if (lines.length >= count) continue;
+      lines.push(line);
+      text.replaceChildren();
+      lines.forEach((value, i) => {
+        const span = document.createElementNS(text.namespaceURI, 'tspan');
+        span.setAttribute('x', '140');
+        span.setAttribute('y', 144 + (i - (lines.length - 1) / 2) * size * 1.15 + size * .32);
+        span.textContent = value;
+        text.append(span);
+      });
+      document.querySelector('.card-art').setAttribute('transform','translate(140 185) scale(.42) translate(-140 -142)');
+      return;
+    }
+    // Exceptionally long greetings remain fully visible in the survey.
+    text.replaceChildren();
+  }
+
   async function openLetter() {
     const root = document.documentElement;
     const greeting = window.surveyGreeting ? personalize(window.surveyGreeting) : Promise.resolve();
@@ -43,10 +78,14 @@
       root.style.setProperty('--zh', [...available, 'serif'].join(','));
     }
     const letter = document.getElementById('letter-intro');
-    if (letter && root.classList.contains('opening') && !reducedMotion.matches) {
+    clearTimeout(window.introGuard);
+    window.introGuard = setTimeout(() => root.classList.remove("opening"), 3500);
+    if (letter && root.classList.contains('opening') && (replyId || !reducedMotion.matches)) {
+      if (replyId) writeCard(document.querySelector('.hero .eyebrow').textContent);
       letter.classList.add('unfold');
-      // Keep the final pose through the crossfade, even on a warm cache.
-      await new Promise(resolve => setTimeout(resolve, 1100));
+      const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+      if (!reducedMotion.matches) await delay(1050);
+      if (replyId) await delay(1500);
     }
     clearTimeout(window.introGuard);
     root.classList.remove('opening');
