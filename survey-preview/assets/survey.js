@@ -411,7 +411,7 @@
       }
     }
     if (r.hasMessage) {
-      fields.message.placeholder = '留白保留上次留言，填寫新內容即可取代';
+      fields.message.placeholder = '';
       if (!localNote && !submitted) {
         try { localNote = localStorage.getItem(noteKey()) || ''; } catch { /* Storage disabled. */ }
       }
