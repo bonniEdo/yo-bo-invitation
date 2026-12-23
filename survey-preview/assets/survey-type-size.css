@@ -379,7 +379,11 @@ legend>span,.field>label>span{display:inline-block;white-space:nowrap}
     font-size:0;
   }
   #survey-dialog-title:has(.reply-subtitle) ~ #survey-close::after {
-    content:"×";
-    font-size:clamp(17px, 5.3vw, 26px);
+    content:"";
+    width:20px;
+    height:20px;
+    background:
+      linear-gradient(45deg, transparent 45%, currentColor 45% 55%, transparent 55%),
+      linear-gradient(-45deg, transparent 45%, currentColor 45% 55%, transparent 55%);
   }
 }
