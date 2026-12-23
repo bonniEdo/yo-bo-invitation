@@ -651,6 +651,7 @@
 
 const photoSwitch = document.querySelector('.photo-switch');
 photoSwitch.addEventListener('click', () => {
+  photoSwitch.classList.add('has-switched');
   const [proposal, snow] = photoSwitch.querySelectorAll('picture');
   proposal.hidden = !proposal.hidden;
   snow.hidden = !proposal.hidden;

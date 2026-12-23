@@ -290,7 +290,6 @@ legend>span,.field>label>span{display:inline-block;white-space:nowrap}
     animation: arrow-nudge .55s .45s ease-in-out 2;
   }
   .sun-dot { display: inline-block; animation: party-wiggle .75s .35s ease-in-out; }
-  .portrait:hover img, .portrait:active img { animation: photo-rock .7s ease-in-out; }
   .early-rsvp .button:hover > span, .early-rsvp .button:focus-visible > span {
     translate: 5px 0;
   }
@@ -312,10 +311,11 @@ legend>span,.field>label>span{display:inline-block;white-space:nowrap}
   80% { transform: rotate(-3deg); }
 }
 @keyframes photo-rock {
-  30% { transform: rotate(-1.5deg); }
-  65% { transform: rotate(1deg); }
+  5% { transform: rotate(-1.5deg); }
+  11% { transform: rotate(1deg); }
+  17%, 100% { transform: rotate(0); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.opening) .photo-switch { animation: photo-rock .85s .65s ease-in-out; }
+  html:not(.opening) .photo-switch:not(.has-switched) { animation: photo-rock 5s .65s ease-in-out infinite; }
 }
