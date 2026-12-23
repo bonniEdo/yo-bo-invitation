@@ -4,5 +4,15 @@
 body, body * {
   font-weight:400!important;
   font-synthesis:none;
-  -webkit-text-stroke-width:.04em!important;
+  -webkit-text-stroke-width:.032em!important;
+}
+:root { --guest-brown:#573323 }
+.hero .eyebrow .guest-name { color:var(--guest-brown) }
+/* SVG lettering needs its own stroke. */
+#card-name {
+  fill:var(--guest-brown);
+  stroke:var(--guest-brown);
+  stroke-width:.04em;
+  stroke-linejoin:round;
+  paint-order:stroke fill;
 }

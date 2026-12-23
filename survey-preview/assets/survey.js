@@ -21,7 +21,12 @@
     cardName = guest.display.trim();
     const name = cardName.replace(/^親愛的\s*/, '').replace(/^『(.*)』$/u, '$1').trim();
     if (name) replyTitle = `『${name}』的出席回覆`;
-    if (name) heading.textContent = `親愛的 『${name}』`;
+    if (name) {
+      const guestName = document.createElement("span");
+      guestName.className = "guest-name";
+      guestName.textContent = name;
+      heading.replaceChildren("親愛的 『", guestName, "』");
+    }
     if (guest.note) {
       const note = document.createElement('p');
       note.className = 'description';
