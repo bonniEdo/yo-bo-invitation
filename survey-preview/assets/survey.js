@@ -354,7 +354,7 @@
         ['餐點',r.vegetarianCount == null || !r.guestCount ? '待確認' : '葷食 '+(r.guestCount-r.vegetarianCount)+' 位、素食 '+r.vegetarianCount+' 位'],
         ['基隆接駁',r.out == null || r.back == null ? '待確認' : !busSeats ? '自行前往' :
           r.out === r.back ? '來回 '+busSeats+' 位' : '去程 '+r.out+' 位、回程 '+r.back+' 位'],
-        ['喜帖形式',{paper:'電子＋紙本',digital:'電子喜帖'}[r.invitationFormat] || '待確認']);
+        ['喜帖形式',r.invitationFormat ? ({paper:'電子＋紙本',both:'電子＋紙本',digital:'電子喜帖'}[r.invitationFormat] || '待確認') : '預設電子喜帖']);
       if (r.highchairCount || r.tablewareCount) values.push(['兒童用品','嬰兒椅 '+r.highchairCount+' 張、餐具 '+r.tablewareCount+' 份']);
       count.value = r.guestCount || '';
       fields.vegetarianCount.value = r.vegetarianCount ?? '';
