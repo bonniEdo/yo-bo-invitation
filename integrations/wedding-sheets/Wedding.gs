@@ -105,7 +105,7 @@ function weddingLatest_(records){
 function weddingBuild_(book){
  const tabs=W_NAMES.map((_,i)=>weddingSheet_(book,i));
  const guests=weddingRows_(tabs[0],10),ids=new Set(),links=new Map();
- const url=ScriptApp.getService().getUrl();
+ const url='https://bonniedo.github.io/yo-bo-invitation/survey-preview/#invite=';
  guests.forEach(g=>{
    if(!g[0])return;
    if(!g[5])g[5]=Utilities.getUuid();
@@ -118,11 +118,18 @@ function weddingBuild_(book){
  });
  const raw=weddingRows_(book.getSheetById(W_SOURCE),5);
  const records=[];
- raw.forEach((r,i)=>{if(r[0]&&r[1])records.push(weddingParse_(r,'原始 '+(i+2),links.get(i+2)||''));});
+ raw.forEach((r,i)=>{
+   if(!r[0]||!r[1])return;
+   const tag=String(r[4]||'').match(/\r?\n【邀請 ID】([a-f0-9-]{36})\s*$/i);
+   const id=tag&&ids.has(tag[1])?tag[1]:'';
+   const copy=r.slice();
+   if(id)copy[4]=r[4].slice(0,tag.index);
+   records.push(weddingParse_(copy,'原始 '+(i+2),links.get(i+2)||id));
+ });
  weddingRows_(tabs[1],6).forEach((r,i)=>{if(r[0]&&r[1])records.push(weddingParse_(r,'專屬 '+(i+2),r[5]));});
  const rows=weddingLatest_(records),yes=rows.filter(r=>r[2]==='出席');
  const states=new Map(rows.filter(r=>r[14]).map(r=>[r[14],r[2]]));
- if(guests.length)tabs[0].getRange(2,6,guests.length,3).setValues(guests.map(g=>[g[5],g[0]&&!g[9]&&url&&url.endsWith('/exec')?url+'?invite='+g[5]:'',g[0]?states.get(g[5])||'未回覆':'']));
+ if(guests.length)tabs[0].getRange(2,6,guests.length,3).setValues(guests.map(g=>[g[5],g[0]&&!g[9]?url+g[5]:'',g[0]?states.get(g[5])||'未回覆':'']));
  weddingWrite_(tabs[2],rows,17);
  weddingWrite_(tabs[3],yes.filter(r=>r[9]||r[10]||r[8]==='待確認').map(r=>[r[1],r[3],r[9],r[10],r[8],r[15],r[16]]),7);
  const paper=yes.filter(r=>r[11].includes('紙本'));
@@ -138,6 +145,10 @@ function weddingGuest_(book,token){
 }
 function doGet(e){
  const guest=weddingGuest_(weddingBook_(),e.parameter.invite);
+ if(e.parameter.view==='greeting'){
+   const data=guest ? {active:true,display:String(guest[1]||guest[0]),note:String(guest[2]||'')} : {active:false};
+   return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);
+ }
  if(!guest)return HtmlService.createHtmlOutput('這份邀請連結無法使用，請聯絡鑫佑或宛瑩。');
  const t=HtmlService.createTemplateFromFile('Invite');
  t.display=guest[1]||guest[0];t.note=guest[2]||'期待和你一起吃飯、聊天，為我們舉杯。';

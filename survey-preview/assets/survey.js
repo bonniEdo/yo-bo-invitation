@@ -1,5 +1,38 @@
 (() => {
   'use strict';
+  // The fragment stays out of page requests and referrers.
+  const invite = new URLSearchParams(location.hash.slice(1)).get('invite');
+  const validInvite = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(invite);
+  let replyId = '';
+  async function personalize() {
+    const endpoint = 'https://script.google.com/macros/s/AKfycbwpTSREfNFgE2_2WmIPCN-f70R400UXC4TU4w-EGUh-A39uDa0bSOvDKxy13V3cpOWF/exec';
+    const response = await fetch(endpoint + '?view=greeting&invite=' + invite, {
+      credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store'
+    });
+    if (!response.ok) return;
+    const guest = await response.json();
+    if (!guest || guest.active !== true) return;
+    replyId = invite;
+    const home = document.querySelector('.wordmark[href="#top"]');
+    if (home) home.addEventListener('click', event => {
+      event.preventDefault();
+      window.scrollTo({top:0,behavior:reducedMotion ? 'instant' : 'smooth'});
+    });
+    const heading = document.querySelector('.hero .eyebrow');
+    heading.style.cssText = 'white-space:normal;overflow-wrap:anywhere';
+    if (guest.display) heading.textContent = guest.display;
+    if (guest.note) {
+      const note = document.createElement('p');
+      note.className = 'description';
+      note.style.cssText = 'white-space:pre-line;overflow-wrap:anywhere;max-width:28em;margin:0.5em auto;font-size:clamp(19px,5.4vw,26px);line-height:1.65';
+      note.textContent = guest.note;
+      document.querySelector('.hero .description').before(note);
+    }
+  }
+  if (validInvite) personalize().catch(() => {
+    // Keep the original survey usable if the greeting service is unavailable.
+  });
+
   const dialog = document.getElementById('survey-dialog');
   const form = document.getElementById('survey-form');
   const status = document.getElementById('form-status');
@@ -276,7 +309,7 @@
       if(url.origin!=='https://docs.google.com'||!/^\/forms\/d\/e\/[\w-]+\/viewform$/.test(url.pathname)||url.username||url.password)throw new Error();
       const params=new URLSearchParams({fvv:'1',pageHistory:'0'});
       const message=[record.message,record.attendance==='yes' && ['paper','both'].includes(record.invitationFormat) ? `【喜帖寄送地址】${record.postalAddress}` : '',record.attendance==='yes' ? `【葷素人數】${record.meatCount} 葷、${record.vegetarianCount} 素\n【嬰兒椅】${record.highchairCount} 張\n【兒童餐具】${record.tablewareCount} 份` : '',record.invitationFormat ? `【喜帖形式】${{digital:'電子喜帖',paper:'電子喜帖＋紙本喜帖',both:'我都要（電子喜帖＋紙本喜帖）'}[record.invitationFormat]}` : '',record.attendance==='no'?'【出席人數】不出席':record.attendance==='maybe'?'【出席人數】尚未確定，暫未填寫':`【出席人數】${record.guestCount} 位`,`【基隆遊覽車】${{yes:'需要搭乘',no:'自行前往',maybe:'尚未確定'}[record.bus]}${record.busCount?`，${record.busCount} 位`:''}`].filter(Boolean).join('\n');
-      const values={...record,attendance:choices.attendance?.[record.attendance],guestCount:record.attendance==='yes'?(choices.guestCount?.[String(record.guestCount)]||config.customGuestCount):choices.guestCount?.['0'],bus:choices.bus?.[record.bus],message};
+      const values={...record,attendance:choices.attendance?.[record.attendance],guestCount:record.attendance==='yes'?(choices.guestCount?.[String(record.guestCount)]||config.customGuestCount):choices.guestCount?.['0'],bus:choices.bus?.[record.bus],message:replyId ? message+'\n【邀請 ID】'+replyId : message};
       for(const key of ['guestName','attendance','guestCount','message'])if(!/^entry\.\d+$/.test(fields[key]||''))throw new Error();
       if(typeof values.attendance!=='string'||!values.attendance||typeof values.guestCount!=='string'||!values.guestCount)throw new Error();
       for(const [key,id] of Object.entries(fields)){

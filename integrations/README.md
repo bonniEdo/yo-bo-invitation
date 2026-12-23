@@ -20,4 +20,4 @@ Google Apps Script 網頁應用程式回應可能經過 `script.googleuserconten
 
 ## 個人化邀請與接駁統計
 
-[試算表設定說明](wedding-sheets/README.md)包含獨立的 Apps Script 表單。請使用名單產生的專屬連結，不要將它填入現有的 `rsvpEndpoint`。推送到 GitHub 不會部署 Google Apps Script。
+[試算表設定說明](wedding-sheets/README.md)說明如何讓原調查頁讀取 Apps Script 的個人化稱呼和留言。請使用名單產生的專屬連結，不要將它填入現有的 `rsvpEndpoint`。推送到 GitHub 不會部署 Google Apps Script。

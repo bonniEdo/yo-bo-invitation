@@ -19,11 +19,13 @@ function test(require,html){
  }}
  const book={getSheetById:id=>sheet(id===W_SOURCE?raw:sheets[id-10],id)};
  global.PropertiesService={getScriptProperties:()=>({getProperty:k=>String(10+Number(k.split('.').pop()))})};
- global.ScriptApp={getService:()=>({getUrl:()=>'https://example.org/exec'})};
+ global.ContentService={MimeType:{JSON:'json'},createTextOutput:s=>({setMimeType:()=>JSON.parse(s)})};
+ const greeting=()=>doGet({parameter:{view:'greeting',invite:uid}});
  global.SpreadsheetApp={openById:()=>book,flush(){}};
  global.LockService={getScriptLock:()=>({waitLock(){},releaseLock(){}})};
  weddingBuild_(book);
- assert.equal(guest[7],'出席');assert.equal(guest[6].split('=')[1],uid);
+ assert.equal(guest[7],'出席');assert.equal(guest[6],'https://bonniedo.github.io/yo-bo-invitation/survey-preview/#invite='+uid);
+ assert.deepEqual(greeting(),{active:true,display:guest[1]||guest[0],note:guest[2]||''});
  assert.deepEqual(sheets[3][1].slice(2,4),[1,1]);assert.equal(sheets[3][2][4],'待確認');
  const d={token:uid,state:'出席',count:'3',veg:'1',out:'2',back:'1',chairs:'1',dishes:'2',format:'電子＋紙本',address:'測試地址',note:'=1+2'};
  assert.throws(()=>weddingReply({...d,out:4}));
@@ -39,6 +41,12 @@ function test(require,html){
  guest[4]=false;weddingReply(d);assert.equal(sheets[5][10][1],0);
  guest[9]=true;assert.throws(()=>weddingReply(d));weddingBuild_(book);assert.equal(guest[6],'');
  assert.equal(raw.length,3);
+ assert.deepEqual(greeting(),{active:false});
+ guest[9]=false;
+ raw.push([new Date(Date.now()+10000),'新回覆','那天無法到','Pass','留言\n【邀請 ID】'+uid]);
+ weddingBuild_(book);
+ assert.equal(guest[7],'不出席');
+ assert.equal(sheets[2].length,3);
  console.log('PASS - legacy import, split bus counts, validation, matching, resubmission, paper list, disabled invitation');
  const render=html.split(/(<\?[\s\S]*?\?>)/).map(v=>v.startsWith('<?=')?'s+=('+v.slice(3,-2)+');':v.startsWith('<?')?v.slice(2,-2):'s+='+JSON.stringify(v)+';').join('\n');
  const tpl=new Function('display','note','token','count','bus','let s="";'+render+';return s');
