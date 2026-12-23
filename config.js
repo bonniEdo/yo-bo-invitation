@@ -9,7 +9,7 @@ window.WEDDING_CONFIG = {
     banquetTime: '12:30', // 午宴開席
     endTime: '15:00',
     venueName: '晶宴・御豐館',
-    venueRoom: '綺麗劇場',
+    venueRoom: '',
     venueAddress: '300新竹市東區光復里公道五路三段1號2樓',
     venueNote: '點選導航，從你的位置出發。',
     mapsUrl: 'https://maps.app.goo.gl/zR6kXYtcgetRcxKTA?g_st=ic', // 新人提供的場地定位

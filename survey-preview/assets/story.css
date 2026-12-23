@@ -45,7 +45,7 @@ html:has(#story-dialog[open]) { overflow:hidden }
   background:linear-gradient(90deg,#e9e3d5, var(--paper) 3%);
   font:inherit;
   --story-base:clamp(18px,5vw,23px);
-  font-size:calc(var(--story-base) + 3px);
+  font-size:calc(var(--story-base) + 5px);
   overflow:hidden;
 }
 #story-dialog::backdrop { background:#24231899 }
@@ -54,16 +54,16 @@ html:has(#story-dialog[open]) { overflow:hidden }
   display:flex; justify-content:space-between; align-items:center;
   padding:.7em 5%; border-bottom:1px solid var(--line);
 }
-#story-reader-title { font:inherit; color:#94683f; margin:0; font-size:calc(var(--story-base) * 1.2 + 3px) }
-.story-title-names { display:block; font-size:calc(var(--story-base) * 1.2 * .78 + 3px); margin-top:.25em }
-#story-dialog #story-close { font-size:19px; white-space:nowrap; padding:.4em .75em }
+#story-reader-title { font:inherit; color:#94683f; margin:0; font-size:calc(var(--story-base) * 1.2 + 5px) }
+.story-title-names { display:block; font-size:calc(var(--story-base) * 1.2 * .78 + 5px); margin-top:.25em }
+#story-dialog #story-close { font-size:21px; white-space:nowrap; padding:.4em .75em }
 .story-reader-body { overflow:auto; overscroll-behavior:contain; padding:0 7%; line-height:1.85 }
 #story-reader-title:focus, .story-reader-body:focus { outline:none }
 .story-reader-body:focus-visible { outline:2px solid #94683f; outline-offset:-3px }
 .story-reader-lead,.story-reader-ending { text-align:center; margin:2em 0; color:#755035 }
-.story-reader-lead { font-size:calc(clamp(16px,4.25vw,23px) + 3px) }
+.story-reader-lead { font-size:calc(clamp(16px,4.25vw,23px) + 5px) }
 .story-chapter { border-top:1px solid var(--line); padding:1.4em 0 .7em }
-.story-chapter h3 { margin:.3em 0 .8em; font-size:calc(var(--story-base) * 1.17 + 3px); line-height:1.5 }
+.story-chapter h3 { margin:.3em 0 .8em; font-size:calc(var(--story-base) * 1.17 + 5px); line-height:1.5 }
 .story-chapter p { margin:.8em 0 }
 .chapter-number { color:#af6740; letter-spacing:.12em }
 .pronoun-blue { color:#326cb0 }
