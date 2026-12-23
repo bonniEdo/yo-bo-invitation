@@ -9,7 +9,6 @@
     const guest = await request;
     if (guest?.active !== true || !guest.display) return;
     replyId = invite;
-    document.getElementById('invite-warning').hidden = false;
     rawReceipt = guest.rawReceipt === true;
     previousReply = guest.reply || null;
     const home = document.querySelector('.wordmark[href="#top"]');

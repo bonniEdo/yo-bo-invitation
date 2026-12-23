@@ -315,3 +315,7 @@ legend>span,.field>label>span{display:inline-block;white-space:nowrap}
   30% { transform: rotate(-1.5deg); }
   65% { transform: rotate(1deg); }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.opening) .photo-switch { animation: photo-rock .85s .65s ease-in-out; }
+}
