@@ -2,6 +2,7 @@
   'use strict';
   let previousReply = null;
   let replyId = '';
+  let replyTitle = '您的出席回覆';
   let cardName = '';
   async function personalize({invite, request}) {
     const guest = await request;
@@ -17,6 +18,7 @@
     heading.style.cssText = 'white-space:normal;overflow-wrap:anywhere';
     cardName = guest.display.trim();
     const name = cardName.replace(/^親愛的\s*/, '').replace(/^『(.*)』$/u, '$1').trim();
+    if (name) replyTitle = `『${name}』的出席回覆`;
     if (name) heading.textContent = `親愛的 『${name}』`;
     if (guest.note) {
       const note = document.createElement('p');
@@ -280,7 +282,7 @@
   function showReview() {
     form.hidden = true;
     review.hidden = false;
-    title.textContent = '您的出席回覆';
+    title.textContent = replyTitle;
     dialog.querySelector('.modal-body').scrollTop = 0;
   }
   const editReply = document.getElementById('edit-reply');
@@ -332,7 +334,7 @@
     } finally {
       if (checking === snapshot) {
         checking = null;
-        if (form.hidden) title.textContent = '您的出席回覆';
+        if (form.hidden) title.textContent = replyTitle;
         dialog.classList.remove('checking');
       }
     }
@@ -387,7 +389,6 @@
       item.textContent = value;
       list.append(key,item);
     }
-    review.querySelector('p').textContent = document.querySelector('.hero .eyebrow').textContent;
     entry.textContent = '修改回覆 ♡';
     sync();
   }
