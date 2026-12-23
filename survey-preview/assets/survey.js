@@ -1,6 +1,7 @@
 (() => {
   'use strict';
   let previousReply = null;
+  let rawReceipt = false;
   let replyId = '';
   let replyTitle = '您的出席回覆';
   let cardName = '';
@@ -8,6 +9,7 @@
     const guest = await request;
     if (guest?.active !== true || !guest.display) return;
     replyId = invite;
+    rawReceipt = guest.rawReceipt === true;
     previousReply = guest.reply || null;
     const home = document.querySelector('.wordmark[href="#top"]');
     if (home) home.addEventListener('click', event => {
@@ -315,13 +317,20 @@
     title.focus({preventScroll:true});
     try {
       for (let attempt = 0; attempt < 3; attempt++) {
-        if (attempt) await new Promise(resolve => setTimeout(resolve, 1500));
+        if (attempt) await new Promise(resolve => setTimeout(resolve, snapshot.receiptId ? 350 * attempt : 1500));
         if (submitted !== snapshot) return;
-        const guest = await window.surveyGreeting.refresh();
+        const guest = await window.surveyGreeting.refresh(snapshot.receiptId);
         if (submitted !== snapshot) return;
-        if (!guest?.active) break;
-        if (!matchesSubmission(guest.reply, submitted)) continue;
-        previousReply = guest.reply;
+        if (!guest) continue;
+        if (!guest.active) break;
+        if (snapshot.receiptId) {
+          // The receipt is specific to this POST, even for private-only edits.
+          if (guest.received !== true) continue;
+          previousReply = snapshot;
+        } else {
+          if (!matchesSubmission(guest.reply, snapshot)) continue;
+          previousReply = guest.reply;
+        }
         submitted = null;
         // A late response must not replace changes already being typed.
         if (form.hidden) restoreReply(previousReply);
@@ -534,6 +543,8 @@
       status.textContent='無法出席的回覆尚未開放送出，請先直接告訴鑫佑或宛瑩。'; status.focus(); return;
     }
     let url,body;
+    const receiptId = rawReceipt ? Array.from(crypto.getRandomValues(new Uint8Array(16)),
+      byte => byte.toString(16).padStart(2,'0')).join('') : '';
     try {
       url=new URL(config.googleFormUrl);
       if(url.origin!=='https://docs.google.com'||!/^\/forms\/d\/e\/[\w-]+\/viewform$/.test(url.pathname)||url.username||url.password)throw new Error();
@@ -544,7 +555,7 @@
       if (previousReply && previousReply.out !== previousReply.back &&
           record.busCount === Math.max(previousReply.out,previousReply.back)) keep.push('接駁');
       const message=[record.message,keep.length?'【沿用資料】'+keep.join('、'):'',!keep.includes('地址') && record.attendance==='yes' && ['paper','both'].includes(record.invitationFormat) ? `【喜帖寄送地址】${record.postalAddress}` : '',record.attendance==='yes' ? `【葷素人數】${record.meatCount} 葷、${record.vegetarianCount} 素\n【嬰兒椅】${record.highchairCount} 張\n【兒童餐具】${record.tablewareCount} 份` : '',record.invitationFormat ? `【喜帖形式】${{digital:'電子喜帖',paper:'電子喜帖＋紙本喜帖',both:'我都要（電子喜帖＋紙本喜帖）'}[record.invitationFormat]}` : '',record.attendance==='no'?'【出席人數】不出席':record.attendance==='maybe'?'【出席人數】尚未確定，暫未填寫':`【出席人數】${record.guestCount} 位`,`【基隆遊覽車】${{yes:'需要搭乘',no:'自行前往',maybe:'尚未確定'}[record.bus]}${record.busCount?`，${record.busCount} 位`:''}`].filter(Boolean).join('\n');
-      const values={...record,attendance:choices.attendance?.[record.attendance],guestCount:record.attendance==='yes'?(choices.guestCount?.[String(record.guestCount)]||config.customGuestCount):choices.guestCount?.['0'],bus:choices.bus?.[record.bus],message:replyId ? message+'\n【邀請 ID】'+replyId : message};
+      const values={...record,attendance:choices.attendance?.[record.attendance],guestCount:record.attendance==='yes'?(choices.guestCount?.[String(record.guestCount)]||config.customGuestCount):choices.guestCount?.['0'],bus:choices.bus?.[record.bus],message:replyId ? message+(receiptId?'\n【回覆編號】'+receiptId:'')+'\n【邀請 ID】'+replyId : message};
       for(const key of ['guestName','attendance','guestCount','message'])if(!/^entry\.\d+$/.test(fields[key]||''))throw new Error();
       if(typeof values.attendance!=='string'||!values.attendance||typeof values.guestCount!=='string'||!values.guestCount)throw new Error();
       for(const [key,id] of Object.entries(fields)){
@@ -572,7 +583,7 @@
           record.busCount === Math.max(previousReply.out, previousReply.back);
         const { postalAddress, message, ...summary } = record;
         submitted = {
-          ...summary,
+          ...summary, receiptId,
           out: split ? previousReply.out : record.busCount,
           back: split ? previousReply.back : record.busCount,
           maskedAddress: record.invitationFormat === 'paper'

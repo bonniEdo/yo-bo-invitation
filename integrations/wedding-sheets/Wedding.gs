@@ -136,7 +136,7 @@ function weddingBuild_(book){
    const tag=String(r[4]||'').match(/\r?\n【邀請 ID】([a-f0-9-]{36})\s*$/i);
    const id=tag&&ids.has(tag[1])?tag[1]:'';
    const copy=r.slice();
-   if(id)copy[4]=r[4].slice(0,tag.index);
+   if(id)copy[4]=r[4].slice(0,tag.index).replace(/\r?\n【回覆編號】[a-f0-9]{32}$/i,'');
    records.push(weddingParse_(copy,'原始 '+(i+2),links.get(i+2)||id));
  });
  weddingRows_(tabs[1],6).forEach((r,i)=>{if(r[0]&&r[1])records.push(weddingParse_(r,'專屬 '+(i+2),r[5]));});
@@ -168,11 +168,26 @@ function weddingSummary_(book,id){
    maskedAddress:r[12]?(city?city[1]:'')+'••••••':'',hasMessage:!!r[13]
  };
 }
+// Check the raw Forms row without waiting for the reporting trigger or its lock.
+function weddingReceived_(book,id,receipt){
+ if(!/^[a-f0-9]{32}$/.test(receipt))return false;
+ const sheet=book.getSheetById(W_SOURCE);
+ const last=sheet.getLastRow();
+ const suffix='\n【回覆編號】'+receipt+'\n【邀請 ID】'+id;
+ const start=Math.max(2,last-49);
+ const contains=(row,count)=>count>0 && sheet.getRange(row,5,count,1).getValues()
+   .some(([body])=>String(body).replace(/\r\n/g,'\n').trimEnd().endsWith(suffix));
+ return contains(start,last-start+1)||contains(2,start-2);
+}
 function doGet(e){
  const book=weddingBook_();
  const guest=weddingGuest_(book,e.parameter.invite);
  if(e.parameter.view==='greeting'){
-   const data=guest ? {active:true,display:String(guest[1]||guest[0]),note:String(guest[2]||''),reply:weddingSummary_(book,guest[5])} : {active:false};
+   if(e.parameter.receipt!==undefined){
+     const received=!!guest && weddingReceived_(book,guest[5],e.parameter.receipt);
+     return ContentService.createTextOutput(JSON.stringify({active:!!guest,received})).setMimeType(ContentService.MimeType.JSON);
+   }
+   const data=guest ? {active:true,rawReceipt:true,display:String(guest[1]||guest[0]),note:String(guest[2]||''),reply:weddingSummary_(book,guest[5])} : {active:false};
    return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);
  }
  if(!guest)return HtmlService.createHtmlOutput('這份邀請連結無法使用，請聯絡鑫佑或宛瑩。');

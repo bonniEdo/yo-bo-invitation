@@ -60,6 +60,19 @@ function test(require,html){
  assert.equal(greeting().reply.vegetarianCount,1);
  assert.equal(sheets[2].length,3);
  console.log('PASS - legacy import, split bus counts, validation, matching, resubmission, paper list, disabled invitation');
+ const receipt='a'.repeat(32);
+ const check=(key)=>doGet({parameter:{view:'greeting',invite:uid,receipt:key}});
+ assert.equal(greeting().rawReceipt,true);
+ assert.equal(check(receipt).received,false);
+ raw.push([new Date(Date.now()+60000),'測試','肯定去的辣','2 位',
+   '新留言\r\n【回覆編號】'+receipt+'\r\n【邀請 ID】'+uid]);
+ assert.deepEqual(check(receipt),{active:true,received:true});
+ assert.equal(check('b'.repeat(32)).received,false);
+ guest[9]=true;
+ assert.equal(check(receipt).received,false);
+ guest[9]=false;
+ weddingBuild_(book);
+ assert.equal(sheets[2].find(r=>r[14]===uid)[13],'新留言');
  const render=html.split(/(<\?[\s\S]*?\?>)/).map(v=>v.startsWith('<?=')?'s+=('+v.slice(3,-2)+');':v.startsWith('<?')?v.slice(2,-2):'s+='+JSON.stringify(v)+';').join('\n');
  const tpl=new Function('display','note','token','count','bus','let s="";'+render+';return s');
  const sample=tpl('測試','你好',uid,3,true);
