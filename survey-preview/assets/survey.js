@@ -655,5 +655,6 @@ photoSwitch.addEventListener('click', () => {
   const [proposal, snow] = photoSwitch.querySelectorAll('picture');
   proposal.hidden = !proposal.hidden;
   snow.hidden = !proposal.hidden;
+  photoSwitch.querySelector('span').textContent = proposal.hidden ? '02 / 02 ↻' : '01 / 02 ↻';
   photoSwitch.setAttribute('aria-label', proposal.hidden ? '切換至求婚合照' : '切換至雪人合照');
 });
