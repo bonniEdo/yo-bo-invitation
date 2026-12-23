@@ -1,5 +1,5 @@
 @font-face{font-family:'Star Panda Kids';src:url('https://raw.githubusercontent.com/cyberinkflow/StarPandaKidsFonts/1934d8585394d1f0b7b148f25696c121679ef725/StarPandaKidsBeta2.1.otf') format('opentype');font-display:swap;font-weight:400}
-:root{--zh:'Star Panda Kids','LXGW WenKai TC',WenKai,serif;--latin:var(--zh);--sans:var(--zh);--serif:var(--zh);--font:var(--zh)}
+:root{--heart-font:'Star Panda Kids','LXGW WenKai TC',WenKai,serif;--zh:var(--heart-font);--latin:var(--zh);--sans:var(--zh);--serif:var(--zh);--font:var(--zh)}
 /* Star Panda Kids has one weight. Scale the extra ink with the type size. */
 body, body * {
   font-weight:400!important;
@@ -34,3 +34,13 @@ body, body * {
 .easy-read .attendance-highlight { color:#804323 }
 .easy-read .hero-copy, .easy-read #survey-form .field { min-width:0 }
 .easy-read #story-read { max-width:100% }
+
+/* Heart glyphs keep the original lettering in both reading modes. */
+:root .title-hearts i,
+:root .reply-heart,
+:root .success-heart > *,
+:root text.mail-heart,
+:root .scroll-ribbon::after {
+  font-family:var(--heart-font);
+  -webkit-text-stroke-width:.032em!important;
+}
