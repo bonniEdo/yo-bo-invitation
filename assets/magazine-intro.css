@@ -1,0 +1,43 @@
+#mag-intro { display:none }
+html.mag-loading { overflow:hidden }
+html.mag-loading:not(.mag-reveal) body > :not(#mag-intro) { visibility:hidden }
+html.mag-loading #mag-intro {
+  position:fixed; inset:0; z-index:2147483647; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:min(6vh,44px); overflow:hidden;
+  background:#f8f6ed; color:#614338; font:clamp(17px,4.6vw,21px)/1.6 system-ui,sans-serif;
+  letter-spacing:.08em; transition:opacity .42s ease;
+}
+#mag-intro .issue {
+  width:min(42vw,29vh,190px); aspect-ratio: .75; position:relative;
+  perspective:950px; transform:rotate(-7deg); transition:transform .85s cubic-bezier(.45,0,.35,1);
+}
+#mag-intro .issue::before {
+  content:""; position:absolute; inset:0; border:3px solid #624032; border-radius:5px 13px 13px 5px;
+  background:linear-gradient(90deg,#e7ccaa,transparent 14%),#fffdf4;
+  box-shadow:2px 3px #fff6da,3px 5px #ae8265,5px 7px #fff6da,6px 10px #684637,9px 18px 0 #845c3420;
+}
+#mag-intro .issue-front {
+  position:absolute; inset:0; border:3px solid #624032; border-radius:5px 12px 12px 5px;
+  background:linear-gradient(90deg,#e5a974 5%,#805339 5% 6%,transparent 6%),#ffebbd;
+  transform-origin:left; transform-style:preserve-3d; transition:transform .76s cubic-bezier(.5,.05,.25,1);
+}
+#mag-intro .issue-front::after {
+  content:""; position:absolute; inset:0; background:repeating-linear-gradient(#fff7dd 0 12px,#efdbbd 12px 13px);
+  border-radius:inherit; transform:rotateY(180deg) translateZ(1px); backface-visibility:hidden;
+}
+#mag-intro svg { width:100%; height:100%; display:block }
+#mag-intro .issue-flair { position:absolute; width:180%; height:140%; left:-40%; top:-20%; transition:opacity .35s }
+#mag-intro .issue-photo { position:absolute; inset:8% 9% 9% 12%; width:79%; height:83%; object-fit:cover; border-radius:3px }
+#mag-intro .issue-caption { transition:opacity .3s }
+#mag-intro.unfold .issue-front { transform:rotateY(-165deg) }
+#mag-intro.unfold .issue { transform:rotate(-5deg) scale(1.56) }
+#mag-intro.unfold .issue-flair, #mag-intro.unfold .issue-caption { opacity:0 }
+html.mag-loading #mag-intro.leaving { opacity:0 }
+html.mag-fallback .book-cover .paper-content .cover-person small { font-family:Georgia,serif }
+@media(prefers-reduced-motion:no-preference) {
+  #mag-intro .issue-float { animation:issue-hover 2.4s ease-in-out infinite }
+  @keyframes issue-hover { 50% { transform:translateY(-7px) rotate(2deg) } }
+}
+@media(prefers-reduced-motion:reduce) {
+  html.mag-loading #mag-intro, #mag-intro * { transition:none }
+}
