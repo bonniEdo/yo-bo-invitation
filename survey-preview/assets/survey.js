@@ -26,9 +26,9 @@
     const chars = Array.from(name.trim());
     if (!chars.length) return;
     // Wrap the lines inside the stitched border, using the loaded typeface.
-    for (let size = 22; size >= 12; size--) {
+    for (let size = 26; size >= 12; size--) {
       text.style.fontSize = size + 'px';
-      const count = Math.floor(57 / (size * 1.15));
+      const count = Math.floor(58 / (size * 1.15));
       const lines = [];
       let line = '';
       for (const char of chars) {
