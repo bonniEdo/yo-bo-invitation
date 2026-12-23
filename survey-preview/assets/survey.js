@@ -50,11 +50,11 @@
       lines.forEach((value, i) => {
         const span = document.createElementNS(text.namespaceURI, 'tspan');
         span.setAttribute('x', '140');
-        span.setAttribute('y', 144 + (i - (lines.length - 1) / 2) * size * 1.15 + size * .32);
+        span.setAttribute('y', 139 + (i - (lines.length - 1) / 2) * size * 1.15 + size * .32);
         span.textContent = value;
         text.append(span);
       });
-      document.querySelector('.card-art').setAttribute('transform','translate(140 185) scale(.42) translate(-140 -142)');
+      document.querySelector('.card-art').setAttribute('transform','translate(140 198) scale(.42) translate(-140 -142)');
       return;
     }
     // Exceptionally long greetings remain fully visible in the survey.
