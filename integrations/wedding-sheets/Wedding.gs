@@ -153,7 +153,7 @@ function weddingBuild_(book){
 
 function weddingGuest_(book,token){
  if(typeof token!=='string'||!(/^[a-f0-9-]{36}$/i.test(token)))return null;
- const matches=weddingRows_(weddingSheet_(book,0),10).filter(g=>g[5]===token);
+ const matches=weddingRows_(weddingSheet_(book,0),12).filter(g=>g[5]===token);
  return matches.length===1&&matches[0][0]&&!matches[0][9]?matches[0]:null;
 }
 function weddingSummary_(book,id){
@@ -187,7 +187,7 @@ function doGet(e){
      const received=!!guest && weddingReceived_(book,guest[5],e.parameter.receipt);
      return ContentService.createTextOutput(JSON.stringify({active:!!guest,received})).setMimeType(ContentService.MimeType.JSON);
    }
-   const data=guest ? {active:true,rawReceipt:true,display:String(guest[1]||guest[0]),note:String(guest[2]||''),reply:weddingSummary_(book,guest[5])} : {active:false};
+   const data=guest ? {active:true,easyRead:guest[11]===true||(Number.isInteger(guest[11])&&guest[11]>=50),rawReceipt:true,display:String(guest[1]||guest[0]),note:String(guest[2]||''),reply:weddingSummary_(book,guest[5])} : {active:false};
    return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);
  }
  if(!guest)return HtmlService.createHtmlOutput('這份邀請連結無法使用，請聯絡鑫佑或宛瑩。');

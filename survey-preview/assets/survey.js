@@ -8,6 +8,7 @@
   async function personalize({invite, request}) {
     const guest = await request;
     if (guest?.active !== true || !guest.display) return;
+    document.documentElement.classList.toggle('easy-read', guest.easyRead === true);
     replyId = invite;
     rawReceipt = guest.rawReceipt === true;
     previousReply = guest.reply || null;
@@ -30,7 +31,7 @@
     if (guest.note) {
       const note = document.createElement('p');
       note.className = 'description';
-      note.style.cssText = 'white-space:pre-line;overflow-wrap:anywhere;max-width:28em;margin:0.5em auto;font-size:clamp(19px,5.4vw,26px);line-height:1.65';
+      note.style.cssText = 'white-space:pre-line;overflow-wrap:anywhere;max-width:28em;margin:0.5em auto;font-size:calc(clamp(19px,5.4vw,26px) + var(--reading-boost,0px));line-height:1.65';
       note.textContent = guest.note;
       document.querySelector('.hero .description').after(note);
     }
@@ -40,7 +41,7 @@
     const chars = Array.from(name.trim());
     if (!chars.length) return;
     // Wrap the lines inside the stitched border, using the loaded typeface.
-    for (let size = 26; size >= 12; size--) {
+    for (let size = document.documentElement.classList.contains('easy-read') ? 28 : 26; size >= 12; size--) {
       text.style.fontSize = size + 'px';
       const count = Math.floor(58 / (size * 1.15));
       const lines = [];
@@ -87,7 +88,10 @@
       Promise.race([photo?.decode?.(), deadline])
     ]);
     // A late font swap would reflow the invitation after the cover fades.
-    if (loaded.size < fonts.length) {
+    if (root.classList.contains('easy-read')) {
+      const family = loaded.has('WenKai') ? 'WenKai, ' : '';
+      root.style.setProperty('--zh', family + '"PingFang TC", "Microsoft JhengHei", sans-serif');
+    } else if (loaded.size < fonts.length) {
       const available = fonts.filter(name => loaded.has(name)).map(name => '"' + name + '"');
       root.style.setProperty('--zh', [...available, 'serif'].join(','));
     }

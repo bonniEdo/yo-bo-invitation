@@ -16,3 +16,22 @@ body, body * {
   stroke-linejoin:round;
   paint-order:stroke fill;
 }
+
+/* The greeting response selects the face before the envelope opens. */
+:root.easy-read {
+  --reading-boost:2px;
+  --ink:#20251c;
+  --muted:#393e32;
+}
+.easy-read body, .easy-read body * {
+  -webkit-text-stroke-width:.012em!important;
+}
+.easy-read #card-name { stroke-width:.02em }
+.easy-read #reply-review { font-size:23px; line-height:1.7 }
+.easy-read .story-reader-body { line-height:2 }
+.easy-read .hero-copy .description, .easy-read .story-invite { line-height:2 }
+.easy-read #survey-form label { line-height:1.65 }
+.easy-read .story-chapter h3, .easy-read .story-reader-lead,
+.easy-read .attendance-highlight { color:#804323 }
+.easy-read .hero-copy, .easy-read #survey-form .field { min-width:0 }
+.easy-read #story-read { max-width:100% }
