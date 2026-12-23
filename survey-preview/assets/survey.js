@@ -288,7 +288,6 @@
     dialog.querySelector('.modal-body').scrollTop = 0;
   }
   const editReply = document.getElementById('edit-reply');
-  const confirmReply = document.getElementById('confirm-reply');
   const viewLatest = document.getElementById('view-latest');
   const receipt = review.querySelector('h3');
   const messagePlaceholder = fields.message.placeholder;
@@ -335,7 +334,6 @@
         // A late response must not replace changes already being typed.
         if (form.hidden) restoreReply(previousReply);
         receipt.textContent = '已收到！🫡';
-        confirmReply.textContent = '確認無誤';
         return;
       }
       receipt.textContent = '還沒確認，稍後再查喔！';
@@ -401,7 +399,6 @@
     entry.textContent = '修改回覆 ♡';
     sync();
   }
-  document.getElementById('confirm-reply').addEventListener('click',close);
   function startEditing() {
     dialog.classList.remove('checking');
     review.hidden = true;
@@ -593,7 +590,6 @@
         // Use this tab's masked copy immediately, even before the first sheet sync.
         previousReply = submitted;
         restoreReply(submitted);
-        confirmReply.textContent = '關閉';
         showReview();
         if (dialog.open) title.focus({preventScroll:true});
         checkLatest();
