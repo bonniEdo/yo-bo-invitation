@@ -311,11 +311,12 @@ legend>span,.field>label>span{display:inline-block;white-space:nowrap}
   80% { transform: rotate(-3deg); }
 }
 @keyframes photo-rock {
-  5% { transform: rotate(-1.5deg); }
-  11% { transform: rotate(1deg); }
-  17%, 100% { transform: rotate(0); }
+  0%, 20%, 100% { transform: none; }
+  5% { transform: translateX(-1%) rotate(-2.5deg); }
+  10% { transform: translateX(1%) rotate(2deg); }
+  15% { transform: translateX(-.4%) rotate(-1deg); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.opening) .photo-switch:not(.has-switched) { animation: photo-rock 5s .65s ease-in-out infinite; }
+  html:not(.opening) .photo-switch:not(.has-switched) picture:not([hidden]) img { animation: photo-rock 5s .65s ease-in-out infinite; }
 }
