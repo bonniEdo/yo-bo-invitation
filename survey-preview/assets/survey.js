@@ -372,7 +372,7 @@
       document.getElementById('needs-child-items').checked = !!(r.highchairCount || r.tablewareCount);
       fields.bus.checked = busSeats > 0;
       busCount.value = busSeats || 1;
-      fields.invitationFormat.value = r.invitationFormat;
+      fields.invitationFormat.checked = ['paper','both'].includes(r.invitationFormat);
       if (r.maskedAddress) {
         values.push(['寄送地址',r.maskedAddress]);
         keepAddress.checked = true;
@@ -440,12 +440,8 @@
     const invitationField = document.getElementById('invitation-format-field');
     invitationField.hidden = !confirmed;
     invitationField.disabled = !confirmed;
-    form.querySelectorAll('[name=invitationFormat]').forEach(input => {
-      if (!confirmed) input.checked = false;
-      input.disabled = !confirmed;
-      input.closest('label').hidden = false;
-    });
-    const paperSelected = confirmed && ['paper','both'].includes(form.querySelector('[name=invitationFormat]:checked')?.value);
+    if (!confirmed) fields.invitationFormat.checked = false;
+    const paperSelected = confirmed && fields.invitationFormat.checked;
     document.getElementById('address-option').hidden = !paperSelected || !previousReply?.maskedAddress;
     const needsAddress = paperSelected && !keepAddress.checked;
     const address = document.getElementById('postal-address');
@@ -529,7 +525,7 @@
     validationAttempted = true;
     if (!validateSurvey(true)) return;
     const data = new FormData(form);
-    const record = {postalAddress:String(data.get('postalAddress')||'').trim(),meatCount:data.get('attendance')==='yes'?Number(count.value)-Number(data.get('vegetarianCount')):0,vegetarianCount:Number(data.get('vegetarianCount')),highchairCount:Number(data.get('highchairCount')),tablewareCount:Number(data.get('tablewareCount')),invitationFormat:data.get('invitationFormat'),guestName:String(data.get('guestName')||'').trim(),attendance:data.get('attendance'),guestCount:data.get('attendance')==='yes'?Number(count.value):data.get('attendance')==='no'?0:null,bus:data.get('attendance')==='yes'?(data.get('bus')||'no'):data.get('attendance')==='maybe'?'maybe':'no',busCount:data.get('attendance')==='yes'&&data.get('bus')==='yes'?Number(busCount.value):0,message:String(data.get('message')||'').trim()};
+    const record = {postalAddress:String(data.get('postalAddress')||'').trim(),meatCount:data.get('attendance')==='yes'?Number(count.value)-Number(data.get('vegetarianCount')):0,vegetarianCount:Number(data.get('vegetarianCount')),highchairCount:Number(data.get('highchairCount')),tablewareCount:Number(data.get('tablewareCount')),invitationFormat:data.get('attendance')==='yes'?(data.get('invitationFormat') || 'digital'):null,guestName:String(data.get('guestName')||'').trim(),attendance:data.get('attendance'),guestCount:data.get('attendance')==='yes'?Number(count.value):data.get('attendance')==='no'?0:null,bus:data.get('attendance')==='yes'?(data.get('bus')||'no'):data.get('attendance')==='maybe'?'maybe':'no',busCount:data.get('attendance')==='yes'&&data.get('bus')==='yes'?Number(busCount.value):0,message:String(data.get('message')||'').trim()};
     if (!record.guestName) { status.textContent='請填寫您的姓名。'; document.getElementById('guest-name').focus(); return; }
     if (!['yes','maybe','no'].includes(record.attendance)||!['yes','maybe','no'].includes(record.bus)||(record.attendance==='yes'&&(!Number.isSafeInteger(record.guestCount)||record.guestCount<1))||!Number.isSafeInteger(record.busCount)||record.busCount<0||record.busCount>(record.guestCount||0)) { status.textContent='請確認出席與搭車人數。'; return; }
     if (record.invitationFormat && !['digital','paper','both'].includes(record.invitationFormat)) { status.textContent='請選擇您想收到的喜帖形式。'; return; }
