@@ -61,6 +61,7 @@ html:has(#story-dialog[open]) { overflow:hidden }
 #story-reader-title:focus, .story-reader-body:focus { outline:none }
 .story-reader-body:focus-visible { outline:2px solid #94683f; outline-offset:-3px }
 .story-reader-lead,.story-reader-ending { text-align:center; margin:2em 0; color:#755035 }
+.story-reader-ending > p { margin-bottom:24px }
 .story-reader-lead { font-size:calc(clamp(16px,4.25vw,23px) + 5px) }
 .story-chapter { border-top:1px solid var(--line); padding:1.4em 0 .7em }
 .story-chapter h3 { margin:.3em 0 .8em; font-size:calc(var(--story-base) * 1.17 + 5px); line-height:1.5 }
