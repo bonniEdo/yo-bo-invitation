@@ -8,7 +8,7 @@ window.SURVEY_CONFIG = {
     message: 'entry.1949204995',
   },
   checkboxFields: ['attendance'],
-  customGuestCount: '5 位以上', // Add this exact option to the Google dropdown; actual count is saved in the message.
+  customGuestCount: 'Pass', // Skip the fixed dropdown for 5+ guests. The exact count is in 【出席人數】.
   choiceValues: {
     attendance: {
       yes: '肯定去的辣',

@@ -7,7 +7,7 @@ function test(require,html){
  const uid='12345678-1234-4234-9234-123456789abc';
  const guest=['測試','朋友','你好',3,true,uid,'','','2',false];
  for(const n of [5,6,12]){
-   const parsed=weddingParse_([new Date(),'測試','肯定去的辣','5 位以上',
+   const parsed=weddingParse_([new Date(),'測試','肯定去的辣','Pass',
      '【出席人數】'+n+' 位\n【葷素人數】'+(n-1)+' 葷、1 素'],'原始 2',uid);
    assert.deepEqual(parsed.slice(3,6),[n,n-1,1]);
  }
@@ -78,6 +78,12 @@ function test(require,html){
  guest[9]=false;
  weddingBuild_(book);
  assert.equal(sheets[2].find(r=>r[14]===uid)[13],'新留言');
+ raw.push([new Date(Date.now()+90000),'測試','肯定去的辣','Pass',
+   '【出席人數】6 位\n【葷素人數】5 葷、1 素\n【基隆遊覽車】自行前往\n【邀請 ID】'+uid]);
+ weddingBuild_(book);
+ assert.equal(greeting().reply.guestCount,6);
+ assert.equal(greeting().reply.vegetarianCount,1);
+ assert.equal(sheets[5].find(r=>r[0]==='出席人數')[1],7); // 6 plus one legacy guest
  const render=html.split(/(<\?[\s\S]*?\?>)/).map(v=>v.startsWith('<?=')?'s+=('+v.slice(3,-2)+');':v.startsWith('<?')?v.slice(2,-2):'s+='+JSON.stringify(v)+';').join('\n');
  const tpl=new Function('display','note','token','count','bus','let s="";'+render+';return s');
  const sample=tpl('測試','你好',uid,3,true);
