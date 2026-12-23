@@ -99,7 +99,7 @@
     clearTimeout(window.introGuard);
     root.classList.remove('opening');
     requestAnimationFrame(updateProgress);
-    if (previousReply) { restoreReply(previousReply); entry.click(); }
+    if (previousReply) { restoreReply(previousReply); showReview(); openDialog(entry); }
     else if (window.surveyGreeting && !replyId) {
       entry.textContent = '重新讀取專屬邀請';
       entry.insertAdjacentText('beforebegin','暫時無法確認回覆，請重新載入或聯絡新人。');
@@ -272,7 +272,7 @@
   const receipt = review.querySelector('h3');
   const messagePlaceholder = fields.message.placeholder;
   let submitted = null;
-  let checking = false;
+  let checking = null;
 
   // Google Forms posts are opaque. Check only fields exposed in the masked summary.
   function matchesSubmission(r, sent) {
@@ -286,28 +286,31 @@
   }
 
   async function checkLatest() {
-    if (checking || !submitted) return;
-    checking = true;
+    const snapshot = submitted;
+    if (!snapshot || checking === snapshot) return;
+    checking = snapshot;
     viewLatest.hidden = true;
     receipt.textContent = '已送出，正在確認最新回覆…';
     try {
       for (let attempt = 0; attempt < 3; attempt++) {
         if (attempt) await new Promise(resolve => setTimeout(resolve, 1500));
+        if (submitted !== snapshot) return;
         const guest = await window.surveyGreeting.refresh();
+        if (submitted !== snapshot) return;
         if (!guest?.active) break;
         if (!matchesSubmission(guest.reply, submitted)) continue;
         previousReply = guest.reply;
         submitted = null;
-        restoreReply(previousReply);
+        // A late response must not replace changes already being typed.
+        if (form.hidden) restoreReply(previousReply);
         receipt.textContent = '已核對最新回覆摘要 ♡';
-        editReply.hidden = false;
         confirmReply.textContent = '確認無誤';
         return;
       }
       receipt.textContent = '尚未確認更新，請稍後再查看，暫時不用重填。';
       viewLatest.hidden = false;
     } finally {
-      checking = false;
+      if (checking === snapshot) checking = null;
     }
   }
   viewLatest.addEventListener('click', checkLatest);
@@ -361,31 +364,34 @@
       list.append(key,item);
     }
     review.querySelector('p').textContent = document.querySelector('.hero .eyebrow').textContent;
-    entry.textContent = '查看或修改回覆 ♡';
+    entry.textContent = '修改回覆 ♡';
     sync();
   }
   document.getElementById('confirm-reply').addEventListener('click',close);
-  document.getElementById('edit-reply').addEventListener('click',()=>{
+  function startEditing() {
     review.hidden = true;
     form.hidden = false;
     title.textContent = '修改出席回覆';
     submit.textContent = '儲存修改 ♡';
     title.focus();
     dialog.querySelector('.modal-body').scrollTop = 0;
-  });
+  }
+  editReply.addEventListener('click', startEditing);
   function close() { dialog.close(); }
   document.querySelectorAll('[data-survey-open]').forEach(button => button.addEventListener('click', () => {
     if (dialog.open) return;
     if (window.surveyGreeting && !replyId) return location.reload();
-    if (submitted) checkLatest();
-    else if (previousReply) showReview();
+    if (previousReply && !pending) startEditing();
+    openDialog(button);
+  }));
+  function openDialog(button) {
     saved = {top:scrollY,css:document.body.style.cssText,trigger:button};
     document.body.style.position = 'fixed';
     document.body.style.top = `${-saved.top}px`;
     document.body.style.width = '100%';
     dialog.showModal();
     document.getElementById('survey-dialog-title').focus({preventScroll:true});
-  }));
+  }
   dialog.addEventListener('close', () => {
     if (!saved) return;
     document.body.style.cssText = saved.css;
@@ -542,8 +548,9 @@
             ? (keepAddress.checked ? previousReply?.maskedAddress : '••••••') : '',
           hasMessage: Boolean(message || previousReply?.hasMessage)
         };
+        // Use this tab's masked copy immediately, even before the first sheet sync.
+        previousReply = submitted;
         restoreReply(submitted);
-        editReply.hidden = true;
         confirmReply.textContent = '關閉';
         showReview();
         if (dialog.open) title.focus({preventScroll:true});
