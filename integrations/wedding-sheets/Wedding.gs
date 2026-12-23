@@ -118,7 +118,7 @@ function weddingLatest_(records){
 function weddingBuild_(book){
  const tabs=W_NAMES.map((_,i)=>weddingSheet_(book,i));
  const guests=weddingRows_(tabs[0],10),ids=new Set(),links=new Map();
- const url='https://bonniedo.github.io/yo-bo-invitation/survey-preview/?share=snowman#invite=';
+ const url='https://bonniedo.github.io/yo-bo-invitation/survey-preview/?share=proposal#invite=';
  guests.forEach(g=>{
    if(!g[0])return;
    if(!g[5])g[5]=Utilities.getUuid();

@@ -649,3 +649,11 @@
     finally{dialog.classList.remove('sending');clearTimeout(timer);pending=false;submit.disabled=false;submit.textContent='送出意願 ♡';}
   });
 })();
+
+const photoSwitch = document.querySelector('.photo-switch');
+photoSwitch.addEventListener('click', () => {
+  const [proposal, snow] = photoSwitch.querySelectorAll('picture');
+  proposal.hidden = !proposal.hidden;
+  snow.hidden = !proposal.hidden;
+  photoSwitch.setAttribute('aria-label', proposal.hidden ? '切換至求婚合照' : '切換至雪人合照');
+});
