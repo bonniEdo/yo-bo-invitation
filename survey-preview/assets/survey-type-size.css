@@ -330,3 +330,12 @@ legend>span,.field>label>span{display:inline-block;white-space:nowrap}
   font-size:min(46px, 11.5cqi);
 }
 .day-grid .date span { font-size:inherit; margin:0 }
+
+@media (max-width: 600px) {
+  .easy-read .masthead .edition { font-size:min(32px, 9.5vw) }
+  .easy-read #hero-title { font-size:min(52px, 13.2vw) }
+  .easy-read .masthead .couple-names { font-size:min(39px, 9.6vw); white-space:nowrap }
+  .easy-read .day-grid .venue { font-size:min(48px, 13vw); white-space:nowrap }
+  .easy-read .day-grid .venue-address { word-break:keep-all; overflow-wrap:anywhere }
+  .easy-read #survey-dialog .modal-header { max-height:35dvh; overflow-y:auto }
+}

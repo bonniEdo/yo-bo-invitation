@@ -105,6 +105,13 @@
 </style>
 <script>
   document.documentElement.classList.add('opening');
+  if (performance.getEntriesByType("navigation")[0]?.type === "reload") {
+    history.scrollRestoration = "manual";
+    window.addEventListener("pageshow", () => {
+      window.scrollTo({top:0, left:0, behavior:"instant"});
+      requestAnimationFrame(() => { history.scrollRestoration = "auto"; });
+    }, {once:true});
+  }
   // Release the cover even if the main script cannot load.
   window.introGuard = setTimeout(() => document.documentElement.classList.remove('opening'), 10000);
   // Start before styles and photos load. Keep the greeting's space on slow connections.
@@ -124,7 +131,7 @@
     window.surveyGreeting = { invite, request:refresh(), refresh };
   })();
 </script>
-<link rel="stylesheet" href="assets/survey.css?v=proposal-hd"><link rel="stylesheet" href="assets/wedding-fonts.css?v=read-3"><link rel="stylesheet" href="assets/survey-type-size.css?v=hearts-4">
+<link rel="stylesheet" href="assets/survey.css?v=proposal-hd"><link rel="stylesheet" href="assets/wedding-fonts.css?v=read-3"><link rel="stylesheet" href="assets/survey-type-size.css?v=mobile-5">
 <link rel="stylesheet" href="assets/story.css?v=read-2">
 </head>
 <body>
