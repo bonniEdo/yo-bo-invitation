@@ -42,6 +42,12 @@
       const available = fonts.filter(name => loaded.has(name)).map(name => '"' + name + '"');
       root.style.setProperty('--zh', [...available, 'serif'].join(','));
     }
+    const letter = document.getElementById('letter-intro');
+    if (letter && root.classList.contains('opening') && !reducedMotion.matches) {
+      letter.classList.add('unfold');
+      // Keep the final pose through the crossfade, even on a warm cache.
+      await new Promise(resolve => setTimeout(resolve, 1100));
+    }
     clearTimeout(window.introGuard);
     root.classList.remove('opening');
     requestAnimationFrame(updateProgress);

@@ -10,17 +10,32 @@
   #letter-intro {
     position:fixed; inset:0; z-index:2147483647; background:#f7f6ed;
     display:flex; flex-direction:column; align-items:center; justify-content:center;
-    color:#345e87; font:italic clamp(26px,7vw,34px)/1.5 Georgia,serif;
+    color:#664339; font:19px/1.6 system-ui,sans-serif;
     opacity:0; visibility:hidden; transition:opacity .42s ease,visibility 0s .42s;
   }
   .opening #letter-intro { opacity:1; visibility:visible; transition:none }
-  #letter-intro svg { width:min(160px,42vw,32vh); margin-bottom:15px }
-  #letter-intro small { color:#815338; font:17px/2 system-ui,sans-serif; letter-spacing:.14em; margin-top:6px }
+  #letter-intro svg { width:min(285px,73vw,55vh); margin-top:-4vh }
+  #letter-intro small { font-size:clamp(17px,4.6vw,20px); letter-spacing:.1em; margin-top:10px }
+  #letter-intro .flap { transform-origin:140px 96px }
+  #letter-intro .lining { transform:scaleY(0) }
+  #letter-intro .card { transform-origin:140px 140px }
+  #letter-intro .spark { transform-origin:140px 115px }
   @media (prefers-reduced-motion:no-preference) {
-    .opening #letter-intro svg { animation:drift 2.2s ease-in-out infinite }
-    .opening #letter-intro .seal { transform-origin:80px 66px; animation:pulse-seal 1.6s ease-in-out infinite }
-    @keyframes drift { 50% { transform:translateY(-6px) rotate(-2deg) } }
-    @keyframes pulse-seal { 50% { transform:scale(1.14) } }
+    .opening #letter-intro .mail { animation:mail-float 2s ease-in-out infinite }
+    .opening #letter-intro .stamp { transform-origin:140px 145px; animation:mail-pulse 1.5s ease-in-out infinite }
+    #letter-intro.unfold .front { animation:lift-flap .24s ease-in forwards }
+    #letter-intro.unfold .lining { animation:lift-flap .24s .24s ease-out reverse forwards }
+    #letter-intro.unfold .card { animation:pop-card .62s .41s ease-out forwards }
+    #letter-intro.unfold .spark { animation:mail-pop .65s .42s ease-out both }
+    @keyframes mail-float { 50% { transform:translateY(-6px) } }
+    @keyframes mail-pulse { 50% { transform:scale(1.1) } }
+    @keyframes lift-flap { from { transform:scaleY(1) } to { transform:scaleY(0) } }
+    @keyframes pop-card {
+      0% { transform:translateY(0) }
+      70% { transform:translateY(-83px) rotate(3deg) }
+      100% { transform:translateY(-76px) }
+    }
+    @keyframes mail-pop { from { transform:scale(.75);opacity:0 } 60% { transform:scale(1.12) } to { transform:scale(1);opacity:1 } }
   }
   @media (prefers-reduced-motion:reduce) { #letter-intro { transition:none } }
 </style>
@@ -62,19 +77,53 @@
 </head>
 <body>
 <div id="letter-intro" role="status">
-  <svg viewBox="0 0 160 124" fill="none" stroke="#ad7450" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
-    <ellipse cx="80" cy="114" rx="48" ry="3" fill="#e7dfcb" stroke="none"/>
-    <g transform="rotate(-6 80 65)">
-      <rect x="24" y="30" width="112" height="72" rx="5" fill="#fffdf5"/>
-      <path d="M26 100 72 60Q80 54 88 60L134 100" fill="#fff7e3"/>
-      <path d="M25 32 74 70Q80 75 86 70L135 32" fill="#f5e6c7"/>
-      <g class="seal"><circle cx="80" cy="66" r="13" fill="#b55a46" stroke="#a14735"/>
-      <path d="M80 73C64 62 77 56 80 63C83 56 96 62 80 73" fill="#fff6db" stroke="none"/></g>
+  <svg viewBox="0 0 280 230" fill="none" stroke="#593c35" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+    <defs>
+      <pattern id="mail-dots" width="7" height="7" patternUnits="userSpaceOnUse">
+        <circle cx="3" cy="3" r="1.4" fill="#d59160" stroke="none"/>
+      </pattern>
+      <path id="mail-star" d="M0 -12Q2 -2 10 0Q2 2 0 12Q-2 2 -10 0Q-2 -2 0 -12Z" fill="#ffda76" stroke-width="2.5"/>
+    </defs>
+    <ellipse cx="140" cy="215" rx="79" ry="6" fill="#e7dfcb" stroke="none"/>
+    <g class="mail">
+      <g class="spark">
+        <use href="#mail-star" x="33" y="78"/><use href="#mail-star" x="249" y="166"/>
+        <path d="M223 73l6 -15m5 22 15 -10M35 166l-12 5m17 5-6 10" stroke="#3871a5" stroke-width="4"/>
+        <path transform="translate(-21 -9)" d="M73 65C43 58 56 36 68 49C72 32 93 39 73 65Z" fill="#ff998c"/>
+        <circle cx="243" cy="122" r="4" fill="#ffc559"/><circle cx="36" cy="114" r="3" fill="#ff9584"/>
+      </g>
+      <g transform="rotate(-4 140 148)">
+        <path class="flap lining" d="M53 96L132 36Q140 30 148 36L227 96Z" fill="#ffc78c"/>
+        <rect x="52" y="96" width="176" height="104" rx="10" fill="#e8a474"/>
+        <clipPath id="pocket"><rect x="60" y="-10" width="160" height="197"/></clipPath>
+        <g clip-path="url(#pocket)"><g class="card">
+          <rect x="64" y="103" width="152" height="140" rx="8" fill="#fffef4"/>
+          <rect x="71" y="110" width="138" height="126" rx="5" stroke="#82a7be" stroke-width="2" stroke-dasharray="5 6"/>
+          <path d="M140 162C84 133 124 107 140 131C158 106 192 135 140 162Z" fill="#fa8079"/>
+          <path d="M123 134q1-5 6-5" stroke="white"/>
+          <path d="M94 141h8m-4-4v8m79-4h8m-4-4v8" stroke="#dca34d"/>
+        </g>
+        </g>
+        <path d="M52 103Q52 96 58 98L140 151L222 98Q228 96 228 103V191Q228 200 218 200H62Q52 200 52 191Z" fill="#ffdfa2"/>
+        <path d="M55 197L122 140Q140 126 158 140L225 197Q223 200 216 200H63Q57 200 55 197Z" fill="#fff1c9"/>
+        <path d="M60 196H218L205 185H74Z" fill="url(#mail-dots)" stroke="none"/>
+        <g class="flap front">
+          <path d="M53 100Q54 96 62 96H218Q226 96 227 100L149 152Q140 158 131 152Z" fill="#fff6d9"/>
+          <path d="M68 101L139 147L211 101" stroke="#df9f77" stroke-width="2" stroke-dasharray="4 6"/>
+          <g class="stamp">
+            <path d="M140 162C98 138 132 119 140 138C151 119 180 139 140 162Z" fill="#ff897d"/>
+            <path d="M127 141q0-4 4-4" stroke="#fff"/>
+          </g>
+        </g>
+        <g fill="#593c35" stroke="none">
+          <ellipse cx="108" cy="167" rx="4" ry="6"/><ellipse cx="172" cy="167" rx="4" ry="6"/>
+          <ellipse cx="94" cy="175" rx="9" ry="4" fill="#ffa593"/><ellipse cx="186" cy="175" rx="9" ry="4" fill="#ffa593"/>
+        </g>
+        <path d="M131 172q9 12 18 0"/>
+      </g>
     </g>
-    <path d="M24 10v16m-8-8h16m108 65v14m-7-7h14M108 4v10m-5-5h10" stroke="#bd9143" stroke-linecap="round"/>
   </svg>
-  Walker &amp; Bonnie
-  <small>正在為你打開邀請函</small>
+  <small>正在為您打開邀請函</small>
 </div>
 <header class="masthead"><a href="#top" class="wordmark"><span class="couple-names">『 鑫佑 & 宛瑩 』</span><small lang="en">Walker & Bonnie</small></a><span class="edition" aria-label="婚禮出席・意願調查">婚禮出席<span class="edition-dot" aria-hidden="true">●</span>意願調查</span></header>
 <main id="top"><section class="hero" aria-labelledby="hero-title"><div class="hero-copy"><p class="eyebrow">親愛的家人與朋友們</p><h1 id="hero-title">我們要結婚了!<span class="title-hearts" aria-hidden="true"><i>♡</i><i>♥</i><i>♡</i><i>♥</i></span></h1><h1 id="hero-celebration"><span class="sun-dot">🎉🎉🎉</span></h1><p class="description">想先了解您的<span class="attendance-highlight">出席意願</span><span class="reply-heart" aria-hidden="true">♥</span><br>方便安排座位與餐點。</p></div><figure class="portrait"><picture>
@@ -86,4 +135,4 @@
 <div class="early-rsvp"><button class="button primary" type="button" data-survey-open aria-haspopup="dialog" aria-controls="survey-dialog">填寫出席意願 <span aria-hidden="true">→</span></button></div>
 <section id="survey" class="survey-section" aria-label="愛心互動"><div class="love-charge-wrap"><button id="love-charge" class="love-charge" type="button" aria-label="點一下幫愛心加滿，目前 20%" data-charge="20"><svg class="love-invite-heart" viewBox="0 0 100 100" aria-hidden="true"><use href="#love-shape"/></svg><svg class="love-charge-art" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="love-shape" d="M50 88C39 73 9 57 8 36C7 22 17 15 26 16C38 16 45 26 50 39C55 26 62 16 74 16C83 15 93 22 92 36C91 57 61 73 50 88Z"/><clipPath id="love-clip"><use href="#love-shape"/></clipPath><linearGradient id="love-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffc990"/><stop offset="100%" stop-color="#ef8845"/></linearGradient><linearGradient id="love-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c17a53"/><stop offset="34%" stop-color="#f3bd91"/><stop offset="65%" stop-color="#d48c60"/><stop offset="100%" stop-color="#b96843"/></linearGradient></defs><g clip-path="url(#love-clip)"><g class="love-water-level" style="transform:translateY(75px)"><rect x="0" y="6" width="100" height="100" fill="url(#love-water)"/><g class="love-wave"><path d="M-100 6Q-87.5 -2 -75 6T-50 6T-25 6T0 6T25 6T50 6T75 6T100 6T125 6T150 6T175 6T200 6V20H-100Z" fill="#ffc990"/><path d="M-100 9Q-87.5 2 -75 9T-50 9T-25 9T0 9T25 9T50 9T75 9T100 9T125 9T150 9T175 9T200 9V24H-100Z" fill="#f8af6f" opacity=".5"/></g></g></g><use href="#love-shape" fill="none" stroke="#d9996c" stroke-width="6" stroke-linejoin="round" opacity=".09"/><use href="#love-shape" fill="none" stroke="url(#love-rim)" stroke-width="2.3" stroke-linejoin="round"/><path d="M15 32C16 22 27 20 35 26" fill="none" stroke="#fff6e8" stroke-width="1.2" stroke-linecap="round" opacity=".85"/></svg><svg class="love-tap-hint" viewBox="0 0 48 56" aria-hidden="true"><circle class="tap-touch-ring" cx="21" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".5"/><path d="M17 32V13c0-5 7-5 7 0v15-6c0-4 7-4 7 0v7-4c0-4 7-4 7 0v6-2c0-4 6-4 6 0v9c0 7-4 12-10 12h-7c-4 0-6-2-9-5L8 34c-3-4 2-8 5-5l4 3Z" fill="#fffaf1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="love-celebration" class="love-celebration" aria-hidden="true" hidden>😘</span></button><span id="love-charge-status" class="sr-only" role="status" aria-live="polite"></span></div></section>
 </main>
-<dialog id="survey-dialog" aria-labelledby="survey-dialog-title"><div class="modal-shell"><header class="modal-header"><h2 id="survey-dialog-title" tabindex="-1">婚禮出席意願</h2><button type="button" id="survey-close" class="button close-button" aria-label="關閉意願調查">關閉 ×</button></header><div class="modal-body"><form id="survey-form"><div class="field"><label for="guest-name">您的姓名 <span class="required-choice">必填</span></label><input id="guest-name" name="guestName" autocomplete="name" required maxlength="80" placeholder="我們能認出你的名字"></div><fieldset><legend>您的出席意願 <span class="required-choice">必選</span></legend><div class="choices"><label><input type="radio" name="attendance" value="yes" required><span>一定要去！！</span></label><label><input type="radio" name="attendance" value="maybe" required><span>我猶豫一下下 🥸</span></label><label><input type="radio" name="attendance" value="no" required><span>那天有安排了，我們另約！</span></label></div></fieldset><p id="no-attendance-reaction" class="attendance-reaction" role="status" hidden>0 人出席 <span aria-label="哭哭">😭</span></p><div class="field" id="count-field" hidden><label for="guest-count">預計出席人數 <span class="required-choice">包含自己</span></label><input id="guest-count" name="guestCount" type="number" inputmode="numeric" min="1" step="1" required disabled></div><fieldset id="meal-field" hidden disabled><legend>餐點需求</legend><div class="field"><label for="vegetarian-count">其中幾位吃素？ <span class="required-choice">必填</span></label><input id="vegetarian-count" name="vegetarianCount" type="number" inputmode="numeric" min="0" step="1" value="0" required></div><p id="meal-summary" class="field-help" aria-live="polite"></p></fieldset><fieldset id="child-field" hidden disabled><legend>兒童用品需求</legend><div class="choices"><label><input type="checkbox" id="needs-child-items"><span>需要嬰兒椅或兒童餐具</span></label></div><div id="child-counts" hidden><div class="field"><label for="highchair-count">嬰兒椅數量 <span class="required-choice">必填</span></label><input id="highchair-count" name="highchairCount" type="number" inputmode="numeric" min="0" step="1" value="0" required></div><div class="field"><label for="tableware-count">兒童餐具份數 <span class="required-choice">必填</span></label><input id="tableware-count" name="tablewareCount" type="number" inputmode="numeric" min="0" step="1" value="0" required></div></div></fieldset><fieldset id="bus-field" hidden disabled><legend>交通需求</legend><div class="choices"><label><input type="checkbox" name="bus" value="yes"><span>需要基隆遊覽車接駁</span></label></div><p class="field-help bus-location">預計<span class="transport-highlight">愛三路</span>附近，<span class="transport-highlight">婚宴來回接駁</span>。</p></fieldset><div class="field" id="bus-count-field" hidden><label for="bus-count">預計搭車人數 <span class="required-choice">必填</span></label><input id="bus-count" name="busCount" type="number" inputmode="numeric" min="1" step="1" value="1" required disabled></div><fieldset id="invitation-format-field"><legend>也需要紙本喜帖嗎？</legend><p class="field-help invitation-note">婚禮前三週會送上電子喜帖提醒您。</p><div class="choices invitation-choices"><label><input type="radio" name="invitationFormat" value="digital"><span>電子喜帖就好 <small class="invitation-style">（極繁主義風）</small></span></label><label><input type="radio" name="invitationFormat" value="paper"><span>要的！ <small class="invitation-style">（極簡主義風）</small></span></label></div></fieldset><div class="field" id="postal-address-field" hidden><label for="postal-address">紙本喜帖寄送地址 <span class="required-choice">必填</span></label><input id="postal-address" name="postalAddress" type="text" autocomplete="street-address" maxlength="250" placeholder="郵遞區號、縣市、完整地址" disabled></div><div class="field"><label for="message">有沒有想對我們說的話？</label><textarea id="message" name="message" rows="2" maxlength="500" placeholder="留一句祝福，或分享一段我們的回憶。"></textarea></div><p id="form-status" class="form-status" role="status" tabindex="-1"></p><button id="submit-button" class="button primary" type="submit">送出意願 <span aria-hidden="true">♡</span></button></form><section id="survey-success" hidden aria-labelledby="success-title"><div class="success-heart" aria-hidden="true"><span class="success-heart-main">♥</span><i>♥</i><i>♥</i><i>♥</i><i>♥</i></div><h2 id="success-title" tabindex="-1">謝謝您的回覆</h2><p id="response-summary"></p><p id="receipt-note"></p><p id="invitation-confirmation"></p><button class="button primary" id="survey-done" type="button">完成</button></section></div></div></dialog><script src="survey-config.js?v=a92f99647299"></script><script src="assets/survey.js?v=letter-1"></script></body></html>
+<dialog id="survey-dialog" aria-labelledby="survey-dialog-title"><div class="modal-shell"><header class="modal-header"><h2 id="survey-dialog-title" tabindex="-1">婚禮出席意願</h2><button type="button" id="survey-close" class="button close-button" aria-label="關閉意願調查">關閉 ×</button></header><div class="modal-body"><form id="survey-form"><div class="field"><label for="guest-name">您的姓名 <span class="required-choice">必填</span></label><input id="guest-name" name="guestName" autocomplete="name" required maxlength="80" placeholder="我們能認出你的名字"></div><fieldset><legend>您的出席意願 <span class="required-choice">必選</span></legend><div class="choices"><label><input type="radio" name="attendance" value="yes" required><span>一定要去！！</span></label><label><input type="radio" name="attendance" value="maybe" required><span>我猶豫一下下 🥸</span></label><label><input type="radio" name="attendance" value="no" required><span>那天有安排了，我們另約！</span></label></div></fieldset><p id="no-attendance-reaction" class="attendance-reaction" role="status" hidden>0 人出席 <span aria-label="哭哭">😭</span></p><div class="field" id="count-field" hidden><label for="guest-count">預計出席人數 <span class="required-choice">包含自己</span></label><input id="guest-count" name="guestCount" type="number" inputmode="numeric" min="1" step="1" required disabled></div><fieldset id="meal-field" hidden disabled><legend>餐點需求</legend><div class="field"><label for="vegetarian-count">其中幾位吃素？ <span class="required-choice">必填</span></label><input id="vegetarian-count" name="vegetarianCount" type="number" inputmode="numeric" min="0" step="1" value="0" required></div><p id="meal-summary" class="field-help" aria-live="polite"></p></fieldset><fieldset id="child-field" hidden disabled><legend>兒童用品需求</legend><div class="choices"><label><input type="checkbox" id="needs-child-items"><span>需要嬰兒椅或兒童餐具</span></label></div><div id="child-counts" hidden><div class="field"><label for="highchair-count">嬰兒椅數量 <span class="required-choice">必填</span></label><input id="highchair-count" name="highchairCount" type="number" inputmode="numeric" min="0" step="1" value="0" required></div><div class="field"><label for="tableware-count">兒童餐具份數 <span class="required-choice">必填</span></label><input id="tableware-count" name="tablewareCount" type="number" inputmode="numeric" min="0" step="1" value="0" required></div></div></fieldset><fieldset id="bus-field" hidden disabled><legend>交通需求</legend><div class="choices"><label><input type="checkbox" name="bus" value="yes"><span>需要基隆遊覽車接駁</span></label></div><p class="field-help bus-location">預計<span class="transport-highlight">愛三路</span>附近，<span class="transport-highlight">婚宴來回接駁</span>。</p></fieldset><div class="field" id="bus-count-field" hidden><label for="bus-count">預計搭車人數 <span class="required-choice">必填</span></label><input id="bus-count" name="busCount" type="number" inputmode="numeric" min="1" step="1" value="1" required disabled></div><fieldset id="invitation-format-field"><legend>也需要紙本喜帖嗎？</legend><p class="field-help invitation-note">婚禮前三週會送上電子喜帖提醒您。</p><div class="choices invitation-choices"><label><input type="radio" name="invitationFormat" value="digital"><span>電子喜帖就好 <small class="invitation-style">（極繁主義風）</small></span></label><label><input type="radio" name="invitationFormat" value="paper"><span>要的！ <small class="invitation-style">（極簡主義風）</small></span></label></div></fieldset><div class="field" id="postal-address-field" hidden><label for="postal-address">紙本喜帖寄送地址 <span class="required-choice">必填</span></label><input id="postal-address" name="postalAddress" type="text" autocomplete="street-address" maxlength="250" placeholder="郵遞區號、縣市、完整地址" disabled></div><div class="field"><label for="message">有沒有想對我們說的話？</label><textarea id="message" name="message" rows="2" maxlength="500" placeholder="留一句祝福，或分享一段我們的回憶。"></textarea></div><p id="form-status" class="form-status" role="status" tabindex="-1"></p><button id="submit-button" class="button primary" type="submit">送出意願 <span aria-hidden="true">♡</span></button></form><section id="survey-success" hidden aria-labelledby="success-title"><div class="success-heart" aria-hidden="true"><span class="success-heart-main">♥</span><i>♥</i><i>♥</i><i>♥</i><i>♥</i></div><h2 id="success-title" tabindex="-1">謝謝您的回覆</h2><p id="response-summary"></p><p id="receipt-note"></p><p id="invitation-confirmation"></p><button class="button primary" id="survey-done" type="button">完成</button></section></div></div></dialog><script src="survey-config.js?v=a92f99647299"></script><script src="assets/survey.js?v=letter-2"></script></body></html>
