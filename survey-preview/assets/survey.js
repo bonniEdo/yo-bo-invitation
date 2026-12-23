@@ -306,7 +306,7 @@
     toggle.textContent = '👀 查看留言';
     details.addEventListener('toggle', () => {
       toggle.textContent = details.open ? '收起留言' : '👀 查看留言';
-      body.textContent = details.open ? '這個瀏覽器上次送出的留言：\n' + localNote : '';
+      body.textContent = details.open ? localNote : '';
     });
     details.append(toggle,body);
     item.append(details);
