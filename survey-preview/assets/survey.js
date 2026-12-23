@@ -393,7 +393,16 @@
     for (const [label,value] of values) {
       const key = document.createElement('dt'), item = document.createElement('dd');
       key.textContent = label;
-      item.textContent = value;
+      for (const part of String(value).split(/(\d+)(?=\s*[位張份])/)) {
+        if (Number(part) > 0) {
+          const number = document.createElement('span');
+          number.className = 'reply-count';
+          number.textContent = part;
+          item.append(number);
+        } else {
+          item.append(part);
+        }
+      }
       list.append(key,item);
     }
     entry.textContent = '修改回覆 ♡';
