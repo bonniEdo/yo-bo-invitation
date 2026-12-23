@@ -118,6 +118,23 @@
   progress.setAttribute('aria-hidden', 'true');
   document.body.append(progress);
 
+  // The handwritten heart and fallback glyph have different space above the ink.
+  function alignProgressHeart() {
+    const style = getComputedStyle(progress, '::after');
+    if (style.content === 'none') return;
+    const context = document.createElement('canvas').getContext('2d');
+    if (!context) return;
+    context.font = style.fontSize + ' ' + style.fontFamily;
+    context.textBaseline = 'middle';
+    const ascent = context.measureText('♥').actualBoundingBoxAscent;
+    if (Number.isFinite(ascent)) {
+      progress.style.setProperty('--heart-top', (5 + ascent - parseFloat(style.lineHeight) / 2) + 'px');
+    }
+  }
+  alignProgressHeart();
+  document.fonts.ready.then(alignProgressHeart);
+  reducedMotion.addEventListener('change', alignProgressHeart);
+
   function updateProgress() {
     // Opening the dialog temporarily fixes the body and resets scrollY.
     if (dialog.open || reducedMotion.matches) return;

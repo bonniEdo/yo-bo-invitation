@@ -261,7 +261,7 @@ legend>span,.field>label>span{display:inline-block;white-space:nowrap}
 @media (prefers-reduced-motion: no-preference) {
   .scroll-ribbon {
     position: fixed;
-    inset: 0 19px auto;
+    inset: 0 28px auto;
     z-index: 10;
     height: 3px;
     border-radius: 3px;
@@ -272,11 +272,11 @@ legend>span,.field>label>span{display:inline-block;white-space:nowrap}
   .scroll-ribbon::after {
     content: "♥";
     position: absolute;
-    right: -18px;
-    top: 0;
-    width: 36px;
+    right: -27px;
+    top: var(--heart-top, -3px);
+    width: 54px;
     text-align: center;
-    font-size: 36px;
+    font-size: 54px;
     line-height: 1;
     opacity: .96;
   }
