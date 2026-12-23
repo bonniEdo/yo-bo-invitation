@@ -353,10 +353,11 @@
           localNote = pendingNote;
           try { localStorage.setItem(noteKey(), localNote); } catch { /* This tab only. */ }
         }
+        const wroteNote = Boolean(pendingNote.trim());
         pendingNote = '';
         submitted = null;
         // A late response must not replace changes already being typed.
-        if (form.hidden) restoreReply(previousReply);
+        if (form.hidden) restoreReply(previousReply, wroteNote);
         receipt.textContent = '已收到！🫡';
         return;
       }
@@ -372,7 +373,7 @@
   }
   viewLatest.addEventListener('click', checkLatest);
 
-  function restoreReply(r) {
+  function restoreReply(r, showNote = true) {
     form.reset();
     validationAttempted = false;
     review.querySelector('dl').replaceChildren();
@@ -414,7 +415,9 @@
       if (!localNote && !submitted) {
         try { localNote = localStorage.getItem(noteKey()) || ''; } catch { /* Storage disabled. */ }
       }
-      values.push(['給新人的話',submitted ? '已填寫' : '我們收到啦 ']);
+      if (showNote && (submitted ? pendingNote : localNote)?.trim()) {
+        values.push(['給新人的話',submitted ? '已填寫' : '我們收到啦 ']);
+      }
     }
     const list = review.querySelector('dl');
     for (const [label,value] of values) {
