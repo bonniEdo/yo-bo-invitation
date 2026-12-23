@@ -75,17 +75,20 @@
   #survey-dialog:is(.sending,.checking) #mail-flight { display:block }
   #survey-dialog.sending #survey-form, #survey-dialog.checking #reply-review { display:none!important }
   #mail-flight svg { display:block; width:min(58vw,216px); height:auto; margin:0 auto 8px }
+  #mail-flight .second .mail-heart { color:#3871a5 }
+  #mail-flight .hopping-heart.second { transform:translate(57px,65px) }
   #mail-flight .hopping-heart { transform:translate(148px,42px) }
   @media (prefers-reduced-motion:no-preference) {
+    #mail-flight .hopping-heart.second { animation-delay:-.975s }
     #mail-flight .hopping-heart { animation:mail-hop 1.95s infinite }
     @keyframes mail-hop {
-      0% { transform:translate(19px,94px) scale(.6); opacity:0; animation-timing-function:ease-out }
-      15% { transform:translate(39px,65px) rotate(-14deg); opacity:1; animation-timing-function:ease-in }
+      0% { transform:translate(32px,94px) scale(.6); opacity:0; animation-timing-function:ease-out }
+      15% { transform:translate(48px,65px) rotate(-14deg); opacity:1; animation-timing-function:ease-in }
       30% { transform:translate(56px,100px) scale(1.1,.76); animation-timing-function:ease-out }
-      45% { transform:translate(73px,57px) rotate(13deg); animation-timing-function:ease-in }
-      59% { transform:translate(85px,100px) scale(1.08,.8); animation-timing-function:ease-out }
+      45% { transform:translate(88px,57px) rotate(13deg); animation-timing-function:ease-in }
+      59% { transform:translate(100px,100px) scale(1.08,.8); animation-timing-function:ease-out }
       78% { transform:translate(124px,20px) rotate(-9deg); animation-timing-function:ease-in }
-      92%,100% { transform:translate(148px,94px) scale(.62) }
+      92%,100% { transform:translate(148px,94px) scale(.42) }
     }
   }
 </style>
@@ -126,7 +129,7 @@
       <g class="spark">
         <use href="#mail-star" x="33" y="78"/><use href="#mail-star" x="249" y="166"/>
         <path d="M223 73l6 -15m5 22 15 -10M35 166l-12 5m17 5-6 10" stroke="#3871a5" stroke-width="4"/>
-        <text class="mail-heart" x="49" y="44" font-size="32" text-anchor="middle" dominant-baseline="central">♥</text>
+        <text class="mail-heart" x="49" y="44" font-size="48" text-anchor="middle" dominant-baseline="central">♥</text>
         <circle cx="243" cy="122" r="4" fill="#ffc559"/><circle cx="36" cy="114" r="3" fill="#ff9584"/>
       </g>
       <g transform="rotate(-4 140 148)">
@@ -137,7 +140,7 @@
           <rect x="64" y="103" width="152" height="140" rx="8" fill="#fffef4"/>
           <rect x="71" y="110" width="138" height="126" rx="5" stroke="#82a7be" stroke-width="2" stroke-dasharray="5 6"/>
           <g class="card-art">
-          <text class="mail-heart" x="140" y="142" font-size="56" text-anchor="middle" dominant-baseline="central">♥</text>
+          <text class="mail-heart" x="140" y="142" font-size="84" text-anchor="middle" dominant-baseline="central">♥</text>
           <path d="M94 141h8m-4-4v8m79-4h8m-4-4v8" stroke="#dca34d"/>
           </g>
           <text id="card-name" text-anchor="middle" fill="#254e78" stroke="none" style="font-family:var(--font)"></text>
@@ -150,7 +153,7 @@
           <path d="M53 100Q54 96 62 96H218Q226 96 227 100L149 152Q140 158 131 152Z" fill="#fff6d9"/>
           <path d="M68 101L139 147L211 101" stroke="#df9f77" stroke-width="2" stroke-dasharray="4 6"/>
           <g class="stamp">
-            <text class="mail-heart" x="140" y="146" font-size="44" text-anchor="middle" dominant-baseline="central">♥</text>
+            <text class="mail-heart" x="140" y="146" font-size="66" text-anchor="middle" dominant-baseline="central">♥</text>
           </g>
         </g>
       </g>
@@ -169,14 +172,17 @@
 <section id="survey" class="survey-section" aria-label="愛心互動"><div class="love-charge-wrap"><button id="love-charge" class="love-charge" type="button" aria-label="點一下幫愛心加滿，目前 20%" data-charge="20"><svg class="love-invite-heart" viewBox="0 0 100 100" aria-hidden="true"><use href="#love-shape"/></svg><svg class="love-charge-art" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="love-shape" d="M50 88C39 73 9 57 8 36C7 22 17 15 26 16C38 16 45 26 50 39C55 26 62 16 74 16C83 15 93 22 92 36C91 57 61 73 50 88Z"/><clipPath id="love-clip"><use href="#love-shape"/></clipPath><linearGradient id="love-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffc990"/><stop offset="100%" stop-color="#ef8845"/></linearGradient><linearGradient id="love-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c17a53"/><stop offset="34%" stop-color="#f3bd91"/><stop offset="65%" stop-color="#d48c60"/><stop offset="100%" stop-color="#b96843"/></linearGradient></defs><g clip-path="url(#love-clip)"><g class="love-water-level" style="transform:translateY(75px)"><rect x="0" y="6" width="100" height="100" fill="url(#love-water)"/><g class="love-wave"><path d="M-100 6Q-87.5 -2 -75 6T-50 6T-25 6T0 6T25 6T50 6T75 6T100 6T125 6T150 6T175 6T200 6V20H-100Z" fill="#ffc990"/><path d="M-100 9Q-87.5 2 -75 9T-50 9T-25 9T0 9T25 9T50 9T75 9T100 9T125 9T150 9T175 9T200 9V24H-100Z" fill="#f8af6f" opacity=".5"/></g></g></g><use href="#love-shape" fill="none" stroke="#d9996c" stroke-width="6" stroke-linejoin="round" opacity=".09"/><use href="#love-shape" fill="none" stroke="url(#love-rim)" stroke-width="2.3" stroke-linejoin="round"/><path d="M15 32C16 22 27 20 35 26" fill="none" stroke="#fff6e8" stroke-width="1.2" stroke-linecap="round" opacity=".85"/></svg><svg class="love-tap-hint" viewBox="0 0 48 56" aria-hidden="true"><circle class="tap-touch-ring" cx="21" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".5"/><path d="M17 32V13c0-5 7-5 7 0v15-6c0-4 7-4 7 0v7-4c0-4 7-4 7 0v6-2c0-4 6-4 6 0v9c0 7-4 12-10 12h-7c-4 0-6-2-9-5L8 34c-3-4 2-8 5-5l4 3Z" fill="#fffaf1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="love-celebration" class="love-celebration" aria-hidden="true" hidden>😘</span></button><span id="love-charge-status" class="sr-only" role="status" aria-live="polite"></span></div></section>
 </main>
 <dialog id="survey-dialog" aria-labelledby="survey-dialog-title"><div class="modal-shell"><header class="modal-header"><h2 id="survey-dialog-title" tabindex="-1">婚禮出席意願</h2><button type="button" id="survey-close" class="button close-button" aria-label="關閉意願調查">關閉 ×</button></header><div class="modal-body"><div id="mail-flight">
-  <svg viewBox="0 0 236 126" fill="none" stroke="#614137" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+  <svg viewBox="0 -20 236 154" fill="none" stroke="#614137" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
     <ellipse cx="148" cy="116" rx="55" ry="5" fill="#e7dfcb" stroke="none"/>
     <path d="M101 58L142 27Q148 22 154 27L195 58V108H101Z" fill="#f6b582"/>
     <path d="M105 59H191" stroke="#c78052" stroke-dasharray="4 5"/>
-    <path d="M55 37v12m-6-6h12m147 25v14m-7-7h14" stroke="#db974e"/>
+    <path d="M18 13v12m-6-6h12m147 25v14m-7-7h14" stroke="#db974e"/>
     <path d="M190 31l6-11m3 17 11-5" stroke="#417aa9"/>
     <g class="hopping-heart">
-      <text class="mail-heart" x="0" y="0" font-size="44" text-anchor="middle" dominant-baseline="central">♥</text>
+      <text class="mail-heart" x="0" y="0" font-size="66" text-anchor="middle" dominant-baseline="central">♥</text>
+    </g>
+    <g class="hopping-heart second">
+      <text class="mail-heart" x="0" y="0" font-size="66" text-anchor="middle" dominant-baseline="central">♥</text>
     </g>
     <path d="M101 58L148 87L195 58V104Q195 110 188 110H108Q101 110 101 104Z" fill="#ffdea0"/>
     <path d="M103 108L143 80Q148 76 153 80L193 108Q192 110 187 110H109Q104 110 103 108Z" fill="#fff2cd"/>
