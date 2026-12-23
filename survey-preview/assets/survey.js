@@ -3,7 +3,7 @@
   let previousReply = null;
   let rawReceipt = false;
   let replyId = '';
-  let replyPrefix = '您的';
+  let replyPrefix = '您';
   let cardName = '';
   async function personalize({invite, request}) {
     const guest = await request;
@@ -21,7 +21,7 @@
     heading.style.cssText = 'white-space:normal;overflow-wrap:anywhere';
     cardName = guest.display.trim();
     const name = cardName.replace(/^親愛的\s*/, '').replace(/^『(.*)』$/u, '$1').trim();
-    if (name) replyPrefix = `『${name}』的`;
+    if (name) replyPrefix = `『${name}』`;
     if (name) {
       const guestName = document.createElement("span");
       guestName.className = "guest-name";
@@ -292,8 +292,8 @@
   const fields = form.elements;
   function renderReplyTitle() {
     const suffix = document.createElement('span');
-    suffix.style.whiteSpace = 'nowrap';
-    suffix.textContent = '出席回覆';
+    suffix.className = 'reply-subtitle';
+    suffix.textContent = '的出席回覆';
     title.replaceChildren(replyPrefix, suffix);
   }
   function showReview() {
