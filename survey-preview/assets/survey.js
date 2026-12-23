@@ -21,11 +21,32 @@
       document.querySelector('.hero .description').before(note);
     }
   }
-  if (window.surveyGreeting) {
-    personalize(window.surveyGreeting).finally(() => {
-      document.documentElement.classList.remove('greeting-pending');
+  async function openLetter() {
+    const root = document.documentElement;
+    const greeting = window.surveyGreeting ? personalize(window.surveyGreeting) : Promise.resolve();
+    const fonts = ['Star Panda Kids', 'WenKai'];
+    const loaded = new Set();
+    const downloads = fonts.map(async family => {
+      const faces = await document.fonts.load('400 20px "' + family + '"');
+      if (faces.length) loaded.add(family);
     });
+    const deadline = new Promise(resolve => setTimeout(resolve, 4500));
+    const photo = document.querySelector('.portrait img');
+    await Promise.allSettled([
+      greeting,
+      Promise.race([Promise.allSettled(downloads), deadline]),
+      Promise.race([photo?.decode?.(), deadline])
+    ]);
+    // A late font swap would reflow the invitation after the cover fades.
+    if (loaded.size < fonts.length) {
+      const available = fonts.filter(name => loaded.has(name)).map(name => '"' + name + '"');
+      root.style.setProperty('--zh', [...available, 'serif'].join(','));
+    }
+    clearTimeout(window.introGuard);
+    root.classList.remove('opening');
+    requestAnimationFrame(updateProgress);
   }
+  openLetter();
 
   const dialog = document.getElementById('survey-dialog');
   const form = document.getElementById('survey-form');
