@@ -1,6 +1,7 @@
 (() => {
   'use strict';
   let replyId = '';
+  let cardName = '';
   async function personalize({invite, request}) {
     const guest = await request;
     if (guest?.active !== true || !guest.display) return;
@@ -12,7 +13,9 @@
     });
     const heading = document.querySelector('.hero .eyebrow');
     heading.style.cssText = 'white-space:normal;overflow-wrap:anywhere';
-    if (guest.display) heading.textContent = guest.display;
+    cardName = guest.display.trim();
+    const name = cardName.replace(/^親愛的\s*/, '').replace(/^『(.*)』$/u, '$1').trim();
+    if (name) heading.textContent = `親愛的 『${name}』`;
     if (guest.note) {
       const note = document.createElement('p');
       note.className = 'description';
@@ -81,7 +84,7 @@
     clearTimeout(window.introGuard);
     window.introGuard = setTimeout(() => root.classList.remove("opening"), 5500);
     if (letter && root.classList.contains('opening') && (replyId || !reducedMotion.matches)) {
-      if (replyId) writeCard(document.querySelector('.hero .eyebrow').textContent);
+      if (replyId) writeCard(cardName);
       letter.classList.add('unfold');
       const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
       if (!reducedMotion.matches) {
