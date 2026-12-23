@@ -290,7 +290,8 @@
     if (!snapshot || checking === snapshot) return;
     checking = snapshot;
     viewLatest.hidden = true;
-    receipt.textContent = '💌 回信飛出去啦！核對中…';
+    dialog.classList.add('checking');
+    receipt.textContent = '確認中，請稍候…';
     try {
       for (let attempt = 0; attempt < 3; attempt++) {
         if (attempt) await new Promise(resolve => setTimeout(resolve, 1500));
@@ -303,14 +304,17 @@
         submitted = null;
         // A late response must not replace changes already being typed.
         if (form.hidden) restoreReply(previousReply);
-        receipt.textContent = '叮咚！回覆核對好囉 ♡';
+        receipt.textContent = '已收到！🫡';
         confirmReply.textContent = '確認無誤';
         return;
       }
       receipt.textContent = '還沒確認，稍後再查喔！';
       viewLatest.hidden = false;
     } finally {
-      if (checking === snapshot) checking = null;
+      if (checking === snapshot) {
+        checking = null;
+        dialog.classList.remove('checking');
+      }
     }
   }
   viewLatest.addEventListener('click', checkLatest);
@@ -369,6 +373,7 @@
   }
   document.getElementById('confirm-reply').addEventListener('click',close);
   function startEditing() {
+    dialog.classList.remove('checking');
     review.hidden = true;
     form.hidden = false;
     title.textContent = '修改出席回覆';
@@ -530,9 +535,12 @@
     }catch{status.textContent='目前無法送出，請直接聯絡鑫佑或宛瑩。';return;}
     if(!navigator.onLine){status.textContent='目前沒有網路，請連線後再試一次。';return;}
     pending=true;submit.disabled=true;submit.textContent='送信中，先別關喔！';status.textContent='';
+    dialog.classList.add('sending');
+    dialog.querySelector('.modal-body').scrollTop = 0;
+    title.focus({preventScroll:true});
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
     try{
-      await fetch(url.href.replace('/viewform','/formResponse'),{method:'POST',mode:'no-cors',body,signal:controller.signal});
+      await fetch(url.href.replace('/viewform','/formResponse'),{method:'POST',mode:'no-cors',keepalive:true,body,signal:controller.signal});
       // An opaque response cannot confirm Google has stored the submission.
       title.textContent = originalTitle;
       if (replyId) {
@@ -565,7 +573,7 @@
       document.getElementById('invitation-confirmation').textContent={digital:'已預定『電子喜帖』',paper:'已預訂『電子＋紙本喜帖』',both:'已預訂『兩種喜帖』'}[record.invitationFormat] || '';
       document.getElementById('invitation-confirmation').hidden=!record.invitationFormat;
       document.getElementById('success-title').focus({preventScroll:true});
-    }catch{status.textContent='還沒確認送達，內容有留著喔！';status.focus();}
-    finally{clearTimeout(timer);pending=false;submit.disabled=false;submit.textContent='送出意願 ♡';}
+    }catch{dialog.classList.remove('sending');status.textContent='還沒確認送達，內容有留著喔！';status.focus();}
+    finally{dialog.classList.remove('sending');clearTimeout(timer);pending=false;submit.disabled=false;submit.textContent='送出意願 ♡';}
   });
 })();
