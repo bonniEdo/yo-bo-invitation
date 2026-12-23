@@ -99,7 +99,7 @@
     clearTimeout(window.introGuard);
     root.classList.remove('opening');
     requestAnimationFrame(updateProgress);
-    if (previousReply) restoreReply(previousReply);
+    if (previousReply) { restoreReply(previousReply); entry.click(); }
     else if (window.surveyGreeting && !replyId) {
       entry.textContent = '重新讀取專屬邀請';
       entry.insertAdjacentText('beforebegin','暫時無法確認回覆，請重新載入或聯絡新人。');
@@ -266,7 +266,58 @@
     title.textContent = '您的出席回覆';
     dialog.querySelector('.modal-body').scrollTop = 0;
   }
+  const success = document.getElementById('survey-success');
+  const viewLatest = document.getElementById('view-latest');
+  const receipt = document.getElementById('receipt-note');
+  const messagePlaceholder = fields.message.placeholder;
+  let submitted = null;
+  let checking = false;
+
+  // Google Forms posts are opaque. Check only fields exposed in the masked summary.
+  function matchesSubmission(r, sent) {
+    if (!r || r.guestName !== sent.guestName || r.attendance !== sent.attendance) return false;
+    if (sent.hasMessage && !r.hasMessage) return false;
+    if (sent.attendance !== 'yes') return true;
+    return ['guestCount','vegetarianCount','highchairCount','tablewareCount','invitationFormat']
+      .every(key => (r[key] ?? '') === (sent[key] ?? '')) &&
+      Math.max(r.out,r.back) === sent.busCount &&
+      (sent.invitationFormat !== 'paper' || !!r.maskedAddress);
+  }
+
+  async function checkLatest() {
+    if (checking || !submitted) return;
+    checking = true;
+    viewLatest.disabled = true;
+    receipt.textContent = '正在確認最新回覆…';
+    try {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        if (attempt) await new Promise(resolve => setTimeout(resolve, 1500));
+        const guest = await window.surveyGreeting.refresh();
+        if (!guest?.active) break;
+        if (!matchesSubmission(guest.reply, submitted)) continue;
+        previousReply = guest.reply;
+        submitted = null;
+        restoreReply(previousReply);
+        success.hidden = true;
+        showReview();
+        if (dialog.open) title.focus({preventScroll:true});
+        return;
+      }
+      receipt.textContent = '尚未確認更新，請稍後再查看，暫時不用重填。';
+      viewLatest.textContent = '再次查看';
+    } finally {
+      checking = false;
+      viewLatest.disabled = false;
+    }
+  }
+  viewLatest.addEventListener('click', checkLatest);
+
   function restoreReply(r) {
+    form.reset();
+    validationAttempted = false;
+    review.querySelector('dl').replaceChildren();
+    document.getElementById('bus-history')?.remove();
+    fields.message.placeholder = messagePlaceholder;
     const values = [['出席意願', {yes:'確定出席',no:'無法出席',maybe:'還在考慮'}[r.attendance] || '待確認']];
     fields.guestName.value = r.guestName;
     fields.attendance.value = r.attendance;
@@ -293,6 +344,7 @@
       }
       if (r.out !== r.back) {
         const hint = document.createElement('p');
+        hint.id = 'bus-history';
         hint.textContent = '原接駁為去程 '+r.out+' 位、回程 '+r.back+' 位。人數不變會保留原安排，變更後按來回計算。';
         document.getElementById('bus-field').append(hint);
       }
@@ -311,7 +363,6 @@
     review.querySelector('p').textContent = document.querySelector('.hero .eyebrow').textContent;
     entry.textContent = '查看或修改回覆 ♡';
     sync();
-    entry.click();
   }
   document.getElementById('confirm-reply').addEventListener('click',close);
   document.getElementById('edit-reply').addEventListener('click',()=>{
@@ -326,8 +377,8 @@
   document.querySelectorAll('[data-survey-open]').forEach(button => button.addEventListener('click', () => {
     if (dialog.open) return;
     if (window.surveyGreeting && !replyId) return location.reload();
-    if (replyId && !document.getElementById('survey-success').hidden) return location.reload();
-    if (previousReply) showReview();
+    if (submitted) checkLatest();
+    else if (previousReply) showReview();
     saved = {top:scrollY,css:document.body.style.cssText,trigger:button};
     document.body.style.position = 'fixed';
     document.body.style.top = `${-saved.top}px`;
@@ -479,15 +530,25 @@
       // An opaque response cannot confirm Google has stored the submission.
       title.textContent = originalTitle;
       if (replyId) {
-        entry.textContent = '重新查看回覆 ♡';
+        submitted = { ...record, hasMessage: Boolean(record.message) };
+        delete submitted.postalAddress;
+        delete submitted.message;
+        viewLatest.hidden = false;
+        viewLatest.textContent = '查看最新回覆';
+        entry.textContent = '查看最新回覆 ♡';
+        dialog.querySelector('.modal-body').scrollTop = 0;
       }
       form.hidden=true;document.getElementById('survey-success').hidden=false;
       document.getElementById('success-title').textContent='回覆已送出';
-      document.getElementById('receipt-note').textContent=replyId?'試算表更新後，可用原連結查看或修改回覆。':'人數或安排有變動\n請直接 LINE 告訴我們';
-      document.getElementById('receipt-note').hidden=record.attendance==='maybe';
+      document.getElementById('receipt-note').textContent=replyId?'可直接查看最新回覆，不用重新開啟邀請函。':'人數或安排有變動\n請直接 LINE 告訴我們';
+      document.getElementById('receipt-note').hidden=!replyId && record.attendance==='maybe';
       document.getElementById('response-summary').textContent={yes:"太棒了！婚禮見！ 🥳",maybe:"好的\n猶豫好再跟我們說",no:"那就另約啦 ☺️"}[record.attendance];
       document.getElementById('invitation-confirmation').textContent={digital:'已預定『電子喜帖』',paper:'已預訂『電子＋紙本喜帖』',both:'已預訂『兩種喜帖』'}[record.invitationFormat] || '';
       document.getElementById('invitation-confirmation').hidden=!record.invitationFormat;
+      if (replyId && record.attendance === 'yes') {
+        document.getElementById('response-summary').textContent =
+          '本次填寫 '+record.guestCount+' 位出席\n葷食 '+record.meatCount+' 位、素食 '+record.vegetarianCount+' 位';
+      }
       document.getElementById('success-title').focus({preventScroll:true});
     }catch{status.textContent='尚未確認送出，請稍後重試，填寫內容已保留。';status.focus();}
     finally{clearTimeout(timer);pending=false;submit.disabled=false;submit.textContent='送出意願 ♡';}
