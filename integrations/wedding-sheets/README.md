@@ -4,7 +4,7 @@ G 欄連至 Walker 的 survey-preview 頁面，從 Apps Script 讀取稱呼及�
 
 ## 已有部署時
 
-在同一個專案更新 Wedding.gs，保留 Invite.html 供舊網址使用。選 Manage deployments → 鉛筆 → New version → Deploy，沿用原 /exec 網址。若更換網址，請同步更新 survey-preview/assets/survey.js 的 endpoint。修改名單 B 欄一次，觸發整份名單更新。用無痕視窗驗證 G 欄連結。
+在同一個專案更新 Wedding.gs，保留 Invite.html 供舊網址使用。選 Manage deployments → 鉛筆 → New version → Deploy，沿用原 /exec 網址。若更換網址，請同步更新 survey-preview/index.html 的 endpoint。修改名單 B 欄一次，觸發整份名單更新。用無痕視窗驗證 G 欄連結。
 
 新版只使用 B 欄稱呼（空白時用 A 欄）及 C 欄留言。D、E 欄只影響舊表單。新版回覆會在原表單留言末端帶入邀請 ID，請限制原表單回覆的讀取權限。J 欄可停用個人化，原公開調查仍可填寫。讀取失敗時會顯示一般版，回覆需手動配對。
 
@@ -13,7 +13,7 @@ G 欄連至 Walker 的 survey-preview 頁面，從 Apps Script 讀取稱呼及�
 1. 用擁有者帳號開啟原始回覆試算表，選「擴充功能 → Apps Script」。保留現有檔案。若已有 doGet 或其他公開函式，先請維護者確認整合及存取權限，避免讓既有功能對外開放。
 2. 新增指令碼 Wedding 和 HTML 檔 Invite，分別貼上 Wedding.gs 和 Invite.html 全文並儲存。選取 weddingSetup_ 執行一次並完成 Google 授權。程式只讀取原分頁 A 到 E 欄，另建七個分頁和自動更新觸發條件。
 3. 在「賓客邀請名單」每組填一列。A 姓名、B 顯示稱呼、C 邀請留言、D 預設人數、E 勾選提供基隆接駁。先核對舊資料，再部署。
-4. 選「部署 → 新增部署作業 → 網頁應用程式」，以自己身分執行，若需免登入填寫，存取權選「所有人」。試算表本身維持私人。部署後將 /exec 網址設為 survey.js 的 endpoint，編輯名單確認 G 欄產生含 #invite= 的網址。
+4. 選「部署 → 新增部署作業 → 網頁應用程式」，以自己身分執行，若需免登入填寫，存取權選「所有人」。試算表本身維持私人。部署後將 /exec 網址設為 survey-preview/index.html 的 endpoint，編輯名單確認 G 欄產生含 #invite= 的網址。
 5. 用無痕視窗檢查一組邀請的稱呼和接駁選項。正式送出會列入統計。只私訊對應賓客 G 欄連結，取得連結的人都能查看稱呼、留言並重新填寫。J 勾選可停用，請勿把同一列改給別人。不要手改 F 到 H 欄。
 
 ## 核對統計

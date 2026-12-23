@@ -1,17 +1,9 @@
 (() => {
   'use strict';
-  // The fragment stays out of page requests and referrers.
-  const invite = new URLSearchParams(location.hash.slice(1)).get('invite');
-  const validInvite = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(invite);
   let replyId = '';
-  async function personalize() {
-    const endpoint = 'https://script.google.com/macros/s/AKfycbwpTSREfNFgE2_2WmIPCN-f70R400UXC4TU4w-EGUh-A39uDa0bSOvDKxy13V3cpOWF/exec';
-    const response = await fetch(endpoint + '?view=greeting&invite=' + invite, {
-      credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store'
-    });
-    if (!response.ok) return;
-    const guest = await response.json();
-    if (!guest || guest.active !== true) return;
+  async function personalize({invite, request}) {
+    const guest = await request;
+    if (guest?.active !== true || !guest.display) return;
     replyId = invite;
     const home = document.querySelector('.wordmark[href="#top"]');
     if (home) home.addEventListener('click', event => {
@@ -29,9 +21,11 @@
       document.querySelector('.hero .description').before(note);
     }
   }
-  if (validInvite) personalize().catch(() => {
-    // Keep the original survey usable if the greeting service is unavailable.
-  });
+  if (window.surveyGreeting) {
+    personalize(window.surveyGreeting).finally(() => {
+      document.documentElement.classList.remove('greeting-pending');
+    });
+  }
 
   const dialog = document.getElementById('survey-dialog');
   const form = document.getElementById('survey-form');
