@@ -25,7 +25,7 @@ function test(require,html){
  global.LockService={getScriptLock:()=>({waitLock(){},releaseLock(){}})};
  weddingBuild_(book);
  assert.equal(guest[7],'出席');assert.equal(guest[6],'https://bonniedo.github.io/yo-bo-invitation/survey-preview/?share=snowman#invite='+uid);
- assert.deepEqual(greeting(),{active:true,display:guest[1]||guest[0],note:guest[2]||''});
+ assert.equal(greeting().reply.attendance,'yes');
  assert.deepEqual(sheets[3][1].slice(2,4),[1,1]);assert.equal(sheets[3][2][4],'待確認');
  const d={token:uid,state:'出席',count:'3',veg:'1',out:'2',back:'1',chairs:'1',dishes:'2',format:'電子＋紙本',address:'測試地址',note:'=1+2'};
  assert.throws(()=>weddingReply({...d,out:4}));
@@ -46,6 +46,18 @@ function test(require,html){
  raw.push([new Date(Date.now()+10000),'新回覆','那天無法到','Pass','留言\n【邀請 ID】'+uid]);
  weddingBuild_(book);
  assert.equal(guest[7],'不出席');
+ assert.equal(sheets[2].length,3);
+ const resubmit=(t,body)=>{
+   raw.push([new Date(Date.now()+t),'測試','肯定去的辣','2 位',body+'\n【出席人數】2 位\n【喜帖形式】電子喜帖＋紙本喜帖\n【邀請 ID】'+uid]);
+   weddingBuild_(book);
+ };
+ resubmit(20000,'私人留言\n【喜帖寄送地址】基隆市測試路31號');
+ assert.equal(greeting().reply.maskedAddress,'基隆市••••••');
+ assert(!/測試路|私人留言/.test(JSON.stringify(greeting())));
+ resubmit(30000,'【沿用資料】地址、留言\n【葷素人數】1 葷、1 素');
+ assert.equal(sheets[4][1][2],'基隆市測試路31號');
+ assert.equal(sheets[2][1][13],'私人留言');
+ assert.equal(greeting().reply.vegetarianCount,1);
  assert.equal(sheets[2].length,3);
  console.log('PASS - legacy import, split bus counts, validation, matching, resubmission, paper list, disabled invitation');
  const render=html.split(/(<\?[\s\S]*?\?>)/).map(v=>v.startsWith('<?=')?'s+=('+v.slice(3,-2)+');':v.startsWith('<?')?v.slice(2,-2):'s+='+JSON.stringify(v)+';').join('\n');

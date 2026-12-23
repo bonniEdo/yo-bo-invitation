@@ -1,11 +1,13 @@
 (() => {
   'use strict';
+  let previousReply = null;
   let replyId = '';
   let cardName = '';
   async function personalize({invite, request}) {
     const guest = await request;
     if (guest?.active !== true || !guest.display) return;
     replyId = invite;
+    previousReply = guest.reply || null;
     const home = document.querySelector('.wordmark[href="#top"]');
     if (home) home.addEventListener('click', event => {
       event.preventDefault();
@@ -97,6 +99,11 @@
     clearTimeout(window.introGuard);
     root.classList.remove('opening');
     requestAnimationFrame(updateProgress);
+    if (previousReply) restoreReply(previousReply);
+    else if (window.surveyGreeting && !replyId) {
+      entry.textContent = '重新讀取專屬邀請';
+      entry.insertAdjacentText('beforebegin','暫時無法確認回覆，請重新載入或聯絡新人。');
+    }
   }
   openLetter();
 
@@ -247,9 +254,80 @@
   const count = document.getElementById('guest-count');
   const busCount = document.getElementById('bus-count');
   let saved = null, pending = false;
+  const review = document.getElementById('reply-review');
+  const keepAddress = document.getElementById('keep-address');
+  const title = document.getElementById('survey-dialog-title');
+  const originalTitle = title.textContent;
+  const entry = document.querySelector('[data-survey-open]');
+  const fields = form.elements;
+  function showReview() {
+    form.hidden = true;
+    review.hidden = false;
+    title.textContent = '您的出席回覆';
+    dialog.querySelector('.modal-body').scrollTop = 0;
+  }
+  function restoreReply(r) {
+    const values = [['出席意願', {yes:'確定出席',no:'無法出席',maybe:'還在考慮'}[r.attendance] || '待確認']];
+    fields.guestName.value = r.guestName;
+    fields.attendance.value = r.attendance;
+    if (r.attendance === 'yes') {
+      const busSeats = Math.max(r.out, r.back);
+      values.push(['出席人數',r.guestCount ? r.guestCount+' 位' : '待確認'],
+        ['餐點',r.vegetarianCount == null || !r.guestCount ? '待確認' : '葷食 '+(r.guestCount-r.vegetarianCount)+' 位、素食 '+r.vegetarianCount+' 位'],
+        ['基隆接駁',r.out == null || r.back == null ? '待確認' : !busSeats ? '自行前往' :
+          r.out === r.back ? '來回 '+busSeats+' 位' : '去程 '+r.out+' 位、回程 '+r.back+' 位'],
+        ['喜帖形式',{paper:'電子＋紙本',digital:'電子喜帖'}[r.invitationFormat] || '待確認']);
+      if (r.highchairCount || r.tablewareCount) values.push(['兒童用品','嬰兒椅 '+r.highchairCount+' 張、餐具 '+r.tablewareCount+' 份']);
+      count.value = r.guestCount || '';
+      fields.vegetarianCount.value = r.vegetarianCount ?? '';
+      fields.highchairCount.value = r.highchairCount || 0;
+      fields.tablewareCount.value = r.tablewareCount || 0;
+      document.getElementById('needs-child-items').checked = !!(r.highchairCount || r.tablewareCount);
+      fields.bus.checked = busSeats > 0;
+      busCount.value = busSeats || 1;
+      fields.invitationFormat.value = r.invitationFormat;
+      if (r.maskedAddress) {
+        values.push(['寄送地址',r.maskedAddress]);
+        keepAddress.checked = true;
+        document.getElementById('address-hint').textContent = '沿用原地址 '+r.maskedAddress+'（取消勾選可修改）';
+      }
+      if (r.out !== r.back) {
+        const hint = document.createElement('p');
+        hint.textContent = '原接駁為去程 '+r.out+' 位、回程 '+r.back+' 位。人數不變會保留原安排，變更後按來回計算。';
+        document.getElementById('bus-field').append(hint);
+      }
+    }
+    if (r.hasMessage) {
+      fields.message.placeholder = '留白保留上次留言，填寫新內容即可取代';
+      values.push(['給新人的話','已收到，內容保密']);
+    }
+    const list = review.querySelector('dl');
+    for (const [label,value] of values) {
+      const key = document.createElement('dt'), item = document.createElement('dd');
+      key.textContent = label;
+      item.textContent = value;
+      list.append(key,item);
+    }
+    review.querySelector('p').textContent = document.querySelector('.hero .eyebrow').textContent;
+    entry.textContent = '查看或修改回覆 ♡';
+    sync();
+    entry.click();
+  }
+  document.getElementById('confirm-reply').addEventListener('click',close);
+  document.getElementById('edit-reply').addEventListener('click',()=>{
+    review.hidden = true;
+    form.hidden = false;
+    title.textContent = '修改出席回覆';
+    submit.textContent = '儲存修改 ♡';
+    title.focus();
+    dialog.querySelector('.modal-body').scrollTop = 0;
+  });
   function close() { dialog.close(); }
   document.querySelectorAll('[data-survey-open]').forEach(button => button.addEventListener('click', () => {
     if (dialog.open) return;
+    if (window.surveyGreeting && !replyId) return location.reload();
+    if (replyId && !document.getElementById('survey-success').hidden) return location.reload();
+    if (previousReply) showReview();
     saved = {top:scrollY,css:document.body.style.cssText,trigger:button};
     document.body.style.position = 'fixed';
     document.body.style.top = `${-saved.top}px`;
@@ -278,7 +356,9 @@
       input.disabled = !confirmed;
       input.closest('label').hidden = false;
     });
-    const needsAddress = confirmed && ['paper','both'].includes(form.querySelector('[name=invitationFormat]:checked')?.value);
+    const paperSelected = confirmed && ['paper','both'].includes(form.querySelector('[name=invitationFormat]:checked')?.value);
+    document.getElementById('address-option').hidden = !paperSelected || !previousReply?.maskedAddress;
+    const needsAddress = paperSelected && !keepAddress.checked;
     const address = document.getElementById('postal-address');
     document.getElementById('postal-address-field').hidden = !needsAddress;
     address.disabled = !needsAddress; address.required = needsAddress;
@@ -375,7 +455,12 @@
       url=new URL(config.googleFormUrl);
       if(url.origin!=='https://docs.google.com'||!/^\/forms\/d\/e\/[\w-]+\/viewform$/.test(url.pathname)||url.username||url.password)throw new Error();
       const params=new URLSearchParams({fvv:'1',pageHistory:'0'});
-      const message=[record.message,record.attendance==='yes' && ['paper','both'].includes(record.invitationFormat) ? `【喜帖寄送地址】${record.postalAddress}` : '',record.attendance==='yes' ? `【葷素人數】${record.meatCount} 葷、${record.vegetarianCount} 素\n【嬰兒椅】${record.highchairCount} 張\n【兒童餐具】${record.tablewareCount} 份` : '',record.invitationFormat ? `【喜帖形式】${{digital:'電子喜帖',paper:'電子喜帖＋紙本喜帖',both:'我都要（電子喜帖＋紙本喜帖）'}[record.invitationFormat]}` : '',record.attendance==='no'?'【出席人數】不出席':record.attendance==='maybe'?'【出席人數】尚未確定，暫未填寫':`【出席人數】${record.guestCount} 位`,`【基隆遊覽車】${{yes:'需要搭乘',no:'自行前往',maybe:'尚未確定'}[record.bus]}${record.busCount?`，${record.busCount} 位`:''}`].filter(Boolean).join('\n');
+      const keep = [];
+      if (previousReply?.hasMessage && !record.message) keep.push('留言');
+      if (record.invitationFormat==='paper' && keepAddress.checked) keep.push('地址');
+      if (previousReply && previousReply.out !== previousReply.back &&
+          record.busCount === Math.max(previousReply.out,previousReply.back)) keep.push('接駁');
+      const message=[record.message,keep.length?'【沿用資料】'+keep.join('、'):'',!keep.includes('地址') && record.attendance==='yes' && ['paper','both'].includes(record.invitationFormat) ? `【喜帖寄送地址】${record.postalAddress}` : '',record.attendance==='yes' ? `【葷素人數】${record.meatCount} 葷、${record.vegetarianCount} 素\n【嬰兒椅】${record.highchairCount} 張\n【兒童餐具】${record.tablewareCount} 份` : '',record.invitationFormat ? `【喜帖形式】${{digital:'電子喜帖',paper:'電子喜帖＋紙本喜帖',both:'我都要（電子喜帖＋紙本喜帖）'}[record.invitationFormat]}` : '',record.attendance==='no'?'【出席人數】不出席':record.attendance==='maybe'?'【出席人數】尚未確定，暫未填寫':`【出席人數】${record.guestCount} 位`,`【基隆遊覽車】${{yes:'需要搭乘',no:'自行前往',maybe:'尚未確定'}[record.bus]}${record.busCount?`，${record.busCount} 位`:''}`].filter(Boolean).join('\n');
       const values={...record,attendance:choices.attendance?.[record.attendance],guestCount:record.attendance==='yes'?(choices.guestCount?.[String(record.guestCount)]||config.customGuestCount):choices.guestCount?.['0'],bus:choices.bus?.[record.bus],message:replyId ? message+'\n【邀請 ID】'+replyId : message};
       for(const key of ['guestName','attendance','guestCount','message'])if(!/^entry\.\d+$/.test(fields[key]||''))throw new Error();
       if(typeof values.attendance!=='string'||!values.attendance||typeof values.guestCount!=='string'||!values.guestCount)throw new Error();
@@ -392,9 +477,13 @@
     try{
       await fetch(url.href.replace('/viewform','/formResponse'),{method:'POST',mode:'no-cors',body,signal:controller.signal});
       // An opaque response cannot confirm Google has stored the submission.
+      title.textContent = originalTitle;
+      if (replyId) {
+        entry.textContent = '重新查看回覆 ♡';
+      }
       form.hidden=true;document.getElementById('survey-success').hidden=false;
       document.getElementById('success-title').textContent='回覆已送出';
-      document.getElementById('receipt-note').textContent='人數或安排有變動\n請直接 LINE 告訴我們';
+      document.getElementById('receipt-note').textContent=replyId?'試算表更新後，可用原連結查看或修改回覆。':'人數或安排有變動\n請直接 LINE 告訴我們';
       document.getElementById('receipt-note').hidden=record.attendance==='maybe';
       document.getElementById('response-summary').textContent={yes:"太棒了！婚禮見！ 🥳",maybe:"好的\n猶豫好再跟我們說",no:"那就另約啦 ☺️"}[record.attendance];
       document.getElementById('invitation-confirmation').textContent={digital:'已預定『電子喜帖』',paper:'已預訂『電子＋紙本喜帖』',both:'已預訂『兩種喜帖』'}[record.invitationFormat] || '';

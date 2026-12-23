@@ -67,7 +67,7 @@ function weddingParse_(row,source,id){
  const [date,name,answer,count,body]=row;
  const fields={},notes=[];
  String(body||'').split(/\r?\n/).forEach(line=>{
-   const m=line.match(/^【(出席人數|葷素人數|嬰兒椅|兒童餐具|基隆遊覽車|喜帖形式|喜帖寄送地址|去程|回程)】(.*)$/);
+   const m=line.match(/^【(出席人數|葷素人數|嬰兒椅|兒童餐具|基隆遊覽車|喜帖形式|喜帖寄送地址|沿用資料|去程|回程)】(.*)$/);
    if(m)fields[m[1]]=m[2].trim();else notes.push(line);
  });
  const state=/^(肯定去|出席$)/.test(answer)?'出席':/無法|不出席/.test(answer)?'不出席':/猶豫|我想想|尚未確定|未定/.test(answer)?'未定':'待核對';
@@ -89,13 +89,26 @@ function weddingParse_(row,source,id){
  if(attending&&(out===''||back===''||out>n||back>n)){out=back='';mode='待確認';warn.push('接駁待確認');}
  const format=attending?fields.喜帖形式||'':'',address=attending?fields.喜帖寄送地址||'':'';
  if(format.includes('紙本')&&!address)warn.push('缺地址');
- return [date,name,state,n,attending&&meal?+meal[1]:'',attending&&meal?+meal[2]:'',attending?number(fields.嬰兒椅):'',attending?number(fields.兒童餐具):'',mode,out,back,format,address,notes.join('\n'),id,source,warn.join('、')];
+ const parsed=[date,name,state,n,attending&&meal?+meal[1]:'',attending&&meal?+meal[2]:'',attending?number(fields.嬰兒椅):'',attending?number(fields.兒童餐具):'',mode,out,back,format,address,notes.join('\n'),id,source,warn.join('、')];
+ parsed.keep=String(fields.沿用資料||'').split('、');
+ return parsed;
 }
 function weddingLatest_(records){
  const latest=new Map(),names=new Map();
- for(const r of records){
+ for(const r of records.slice().sort((a,b)=>new Date(a[0])-new Date(b[0]))){
    const key=r[14]||r[15],prev=latest.get(key);
-   if(!prev||new Date(r[0])>=new Date(prev[0]))latest.set(key,r);
+   // Resolve retained private fields only within the same invitation history.
+   if(prev && r[14] && r.keep){
+     if(r.keep.includes('地址') && !r[12] && r[11].includes('紙本') && prev[12]){
+       r[12]=prev[12];
+       r[16]=r[16].split('、').filter(x=>x!=='缺地址').join('、');
+     }
+     if(r.keep.includes('留言') && !r[13])r[13]=prev[13];
+     if(r.keep.includes('接駁') && r[2]==='出席' && Math.max(prev[9],prev[10])<=r[3]){
+       [r[8],r[9],r[10]]=[prev[8],prev[9],prev[10]];
+     }
+   }
+   latest.set(key,r);
  }
  const rows=[...latest.values()];
  rows.forEach(r=>names.set(r[1],(names.get(r[1])||0)+1));
@@ -143,10 +156,23 @@ function weddingGuest_(book,token){
  const matches=weddingRows_(weddingSheet_(book,0),10).filter(g=>g[5]===token);
  return matches.length===1&&matches[0][0]&&!matches[0][9]?matches[0]:null;
 }
+function weddingSummary_(book,id){
+ const r=weddingRows_(weddingSheet_(book,2),17).find(row=>row[14]===id);
+ if(!r)return null;
+ const number=v=>v!=='' && Number.isSafeInteger(+v) && +v>=0 ? +v : null;
+ const city=String(r[12]||'').match(/^(?:[0-9]{3,6}\s*)?([一-龥]{2,3}[縣市])/);
+ return {
+   guestName:String(r[1]),attendance:({'出席':'yes','不出席':'no','未定':'maybe'})[r[2]]||'unknown',
+   guestCount:number(r[3]),vegetarianCount:number(r[5]),highchairCount:number(r[6]),tablewareCount:number(r[7]),
+   out:number(r[9]),back:number(r[10]),invitationFormat:String(r[11]).includes('紙本')?'paper':r[11]?'digital':'',
+   maskedAddress:r[12]?(city?city[1]:'')+'••••••':'',hasMessage:!!r[13]
+ };
+}
 function doGet(e){
- const guest=weddingGuest_(weddingBook_(),e.parameter.invite);
+ const book=weddingBook_();
+ const guest=weddingGuest_(book,e.parameter.invite);
  if(e.parameter.view==='greeting'){
-   const data=guest ? {active:true,display:String(guest[1]||guest[0]),note:String(guest[2]||'')} : {active:false};
+   const data=guest ? {active:true,display:String(guest[1]||guest[0]),note:String(guest[2]||''),reply:weddingSummary_(book,guest[5])} : {active:false};
    return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);
  }
  if(!guest)return HtmlService.createHtmlOutput('這份邀請連結無法使用，請聯絡鑫佑或宛瑩。');
