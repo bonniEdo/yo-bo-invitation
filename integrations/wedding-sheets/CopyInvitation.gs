@@ -1,7 +1,8 @@
 // Add this file to the spreadsheet-bound project, then reload Sheets.
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('💌 婚禮邀請')
-    .addItem('📋 複製邀請訊息', 'copyInvitation_').addToUi();
+    .addItem('📋 複製邀請訊息', 'copyInvitation_')
+    .addItem('更新回覆設定', 'weddingSetup_').addToUi();
 }
 
 function copyInvitation_() {
@@ -12,8 +13,8 @@ function copyInvitation_() {
     return ui.alert('請在「賓客邀請名單」選取一位賓客的儲存格。');
   }
   const row = selection.getRow();
-  const [name,,,,,id,url,,,disabled,custom] =
-    selection.getSheet().getRange(row,1,1,11).getValues()[0];
+  const [name,,,,,id,url,,,,custom,,disabled] =
+    selection.getSheet().getRange(row,1,1,13).getValues()[0];
   if (!name || disabled || !id || !String(url).endsWith('#invite=' + id)) {
     return ui.alert('請先確認這位賓客的專屬連結已產生且未停用。');
   }

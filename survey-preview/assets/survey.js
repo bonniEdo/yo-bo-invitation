@@ -1,5 +1,8 @@
 (() => {
   'use strict';
+  let locked = false, excluded = false;
+  const closedText = '💌 出席回覆已截止，如需調整，請直接聯絡我們唷！';
+  const inactiveText = '這份邀請連結已停用，請直接聯絡我們唷！';
   let previousReply = null;
   let rawReceipt = false;
   let replyId = '';
@@ -7,6 +10,8 @@
   let cardName = '';
   async function personalize({invite, request}) {
     const guest = await request;
+    excluded = guest?.active === false;
+    locked = guest?.locked === true;
     if (guest?.active !== true || !guest.display) return;
     document.documentElement.classList.toggle('easy-read', guest.easyRead === true);
     replyId = invite;
@@ -73,7 +78,8 @@
 
   async function openLetter() {
     const root = document.documentElement;
-    const greeting = window.surveyGreeting ? personalize(window.surveyGreeting) : Promise.resolve();
+    const greeting = window.surveyGreeting ? personalize(window.surveyGreeting)
+      : window.surveyPolicy?.().then(policy => { locked = policy?.locked === true; });
     const fonts = ['Star Panda Kids', 'WenKai'];
     const loaded = new Set();
     const downloads = fonts.map(async family => {
@@ -113,6 +119,11 @@
     root.classList.remove('opening');
     requestAnimationFrame(updateProgress);
     if (previousReply) { restoreReply(previousReply); showReview(); openDialog(entry); }
+    else if (locked || excluded) {
+      entry.hidden = true;
+      entry.style.display = 'none';
+      entry.insertAdjacentText('beforebegin',excluded ? inactiveText : closedText);
+    }
     else if (window.surveyGreeting && !replyId) {
       entry.textContent = '重新讀取專屬邀請';
       entry.insertAdjacentText('beforebegin','暫時無法確認回覆，請重新載入或聯絡新人。');
@@ -299,6 +310,8 @@
   function showReview() {
     form.hidden = true;
     review.hidden = false;
+    editReply.hidden = locked;
+    document.getElementById('locked-notice').hidden = !locked;
     renderReplyTitle();
     dialog.querySelector('.modal-body').scrollTop = 0;
   }
@@ -354,7 +367,10 @@
         const guest = await window.surveyGreeting.refresh(snapshot.receiptId);
         if (submitted !== snapshot) return;
         if (!guest) continue;
-        if (!guest.active) break;
+        if (!guest.active || (guest.locked && !guest.received)) {
+          location.reload();
+          return;
+        }
         if (snapshot.receiptId) {
           // The receipt is specific to this POST, even for private-only edits.
           if (guest.received !== true) continue;
@@ -450,10 +466,11 @@
       if (label === '給新人的話' && !submitted) addNoteViewer(item);
       list.append(key,item);
     }
-    entry.textContent = '修改回覆 ♡';
+    entry.textContent = locked ? '查看回覆 ♡' : '修改回覆 ♡';
     sync();
   }
   function startEditing() {
+    if (locked || excluded) return;
     dialog.classList.remove('checking');
     const opened = review.querySelector('details[open]');
     if (opened && !fields.message.value) fields.message.value = localNote;
@@ -470,7 +487,9 @@
   document.querySelectorAll('[data-survey-open]').forEach(button => button.addEventListener('click', () => {
     if (dialog.open) return;
     if (window.surveyGreeting && !replyId) return location.reload();
-    if (previousReply && !pending) startEditing();
+    if (excluded || (locked && !previousReply)) return;
+    if (locked) showReview();
+    else if (previousReply && !pending) startEditing();
     openDialog(button);
   }));
   function openDialog(button) {
@@ -580,7 +599,7 @@
   }
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (pending) return;
+    if (pending || locked || excluded || (window.surveyGreeting && !replyId)) return;
     validationAttempted = true;
     if (!validateSurvey(true)) return;
     const data = new FormData(form);
@@ -626,6 +645,17 @@
     title.focus({preventScroll:true});
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
     try{
+      // Recheck stale tabs before writing anything to Google Forms.
+      const policy = await window.surveyPolicy();
+      if (typeof policy?.active !== 'boolean') {
+        title.textContent=editingTitle;
+        status.textContent='無法確認回覆權限，請稍後再試。';
+        return;
+      }
+      if (policy.locked || (replyId && !policy.active)) {
+        location.reload();
+        return;
+      }
       await fetch(url.href.replace('/viewform','/formResponse'),{method:'POST',mode:'no-cors',keepalive:true,body,signal:controller.signal});
       // An opaque response cannot confirm Google has stored the submission.
       title.textContent = originalTitle;

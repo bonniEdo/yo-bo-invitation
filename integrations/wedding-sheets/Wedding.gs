@@ -1,7 +1,7 @@
-// Bound to the response spreadsheet. Only doGet and weddingReply are web entry points.
+// Bound to the response spreadsheet. Google Forms stores submissions.
 const W_NAMES = ['賓客邀請名單','專屬回覆','賓客回覆整理','基隆遊覽車','紙本喜帖','婚禮統計總表','桌次安排'];
 const W_COLS = [
- ['姓名','顯示稱呼','邀請留言','預設人數','提供基隆接駁','邀請 ID','專屬連結','回覆狀態','對應舊回覆列號','停用連結'],
+ ['姓名','顯示稱呼','邀請留言','','','邀請 ID','專屬連結','回覆狀態','','停止修改','邀請訊息','易讀模式','排除統計'],
  ['時間','姓名','意願','人數','留言及需求','邀請 ID'],
  ['時間','姓名','意願','出席人數','葷食','素食','嬰兒椅','兒童餐具','接駁','去程','回程','喜帖','寄送地址','留言','邀請 ID','來源','核對'],
  ['姓名','出席人數','去程','回程','接駁','來源','核對'],
@@ -28,34 +28,118 @@ function weddingLock_(fn){
  lock.waitLock(15000);
  try{return fn();}finally{SpreadsheetApp.flush();lock.releaseLock();}
 }
+// Bound spreadsheet only. The trailing underscore also keeps setup private to Sheets.
 function weddingSetup_(){
- const book=SpreadsheetApp.getActiveSpreadsheet(), props=PropertiesService.getScriptProperties();
- const source=book.getSheetById(W_SOURCE);
- if(!source || !String(source.getRange('A1').getValue()).includes('時間')) throw Error('找不到指定的原始回覆分頁，請確認 gid 和標題。');
+ const book=SpreadsheetApp.getActiveSpreadsheet(),props=PropertiesService.getScriptProperties();
  if(props.getProperty('wedding.book') && props.getProperty('wedding.book')!==book.getId()) throw Error('此專案已連結其他試算表');
+ const source=book.getSheetById(W_SOURCE);
+ if(!source || !String(source.getRange('A1').getValue()).includes('時間')) throw Error('請保留原始回覆分頁的 W_SOURCE 編號');
+ const oldId=props.getProperty('wedding.tab.1');
+ const old=oldId && book.getSheetById(Number(oldId));
+ const existing=book.getSheetByName('回覆設定');
+ if(existing && existing.getRange('A1').getValue()!=='婚宴回覆管理')throw Error('已有其他同名的回覆設定分頁');
  W_NAMES.forEach((name,i)=>{
-   if(!props.getProperty('wedding.tab.'+i) && book.getSheetByName(name)) throw Error('已有同名工作表，請先重新命名 '+name);
+   if(i===1)return;
+   if(!props.getProperty('wedding.tab.'+i)){
+     if(book.getSheetByName(name))throw Error('已有同名工作表 '+name);
+   }else if(i)weddingSheet_(book,i);
  });
  props.setProperty('wedding.book',book.getId());
  W_NAMES.forEach((name,i)=>{
-   if(props.getProperty('wedding.tab.'+i)) return;
+   if(i===1||props.getProperty('wedding.tab.'+i))return;
    const sh=book.insertSheet(name);
    sh.getRange(1,1,1,W_COLS[i].length).setValues([W_COLS[i]]).setBackground('#754434').setFontColor('#fffaf0').setFontWeight('bold');
    sh.setFrozenRows(1);sh.setColumnWidths(1,W_COLS[i].length,142);sh.setRowHeight(1,38);
-   if(i===0){sh.setColumnWidth(3,260);sh.setColumnWidth(7,300);sh.getRange('E2:E').setDataValidation(SpreadsheetApp.newDataValidation().requireCheckbox().build());sh.getRange('J2:J').setDataValidation(SpreadsheetApp.newDataValidation().requireCheckbox().build());}
+   if(i===0){sh.setColumnWidth(3,260);sh.setColumnWidth(7,300);}
    if(i===5)sh.setColumnWidth(1,250);
    props.setProperty('wedding.tab.'+i,String(sh.getSheetId()));
  });
- const existing=ScriptApp.getProjectTriggers().map(t=>t.getHandlerFunction());
- if(!existing.includes('weddingRefresh_')) ScriptApp.newTrigger('weddingRefresh_').forSpreadsheet(book).onFormSubmit().create();
- if(!existing.includes('weddingEdit_')) ScriptApp.newTrigger('weddingEdit_').forSpreadsheet(book).onEdit().create();
+ const sh=book.getSheetById(Number(props.getProperty('wedding.tab.0')));
+ if(!sh||sh.getSheetId()===W_SOURCE)throw Error('請檢查賓客邀請名單');
+ const head=sh.getRange('A1:M1').getValues()[0];
+ const legacy={3:'預設人數',4:'提供基隆接駁',8:'對應舊回覆列號',9:'停用連結'};
+ head.forEach((h,i)=>{
+   if(h!==W_COLS[0][i] && h!==legacy[i] && !(i>=10&&!h))throw Error('請核對名單第 '+(i+1)+' 欄標題');
+ });
+ if(!head[12]&&!sh.getRange('M2:M').isBlank())throw Error('M 欄已有資料，請先移開');
+ const cfg=existing||book.insertSheet('回覆設定');
+ if(!existing){
+   cfg.getRange('A1:B1').setValues([['婚宴回覆管理','截止當日仍可填寫，留白不限期']]).setBackground('#754434').setFontColor('#ffffff');
+   cfg.getRange('A2').setValue('全體截止日期');
+   cfg.getRange('B2').setNumberFormat('yyyy/mm/dd').setDataValidation(SpreadsheetApp.newDataValidation().requireDate().setAllowInvalid(false).build());
+   cfg.getRange('A4:C4').setValues([['系統紀錄（請勿更動）','停止時間','恢復時間']]);
+   cfg.setColumnWidths(1,3,260);
+   cfg.getRange('B5:C').setNumberFormat('yyyy/mm/dd hh:mm:ss');
+ }
+ if([3,4,8].some(i=>head[i]===legacy[i])){
+   sh.getRangeList(['D:E','I:I']).getRanges().forEach(r=>r.clearContent().clearDataValidations());
+ }
+ sh.hideColumns(4,2);sh.hideColumns(9);
+ sh.getRange('A1:M1').setValues([W_COLS[0]]).setBackground('#754434').setFontColor('#fffaf0').setFontWeight('bold');
+ const check=SpreadsheetApp.newDataValidation().requireCheckbox().setAllowInvalid(false).build();
+ ['J2:J','L2:L','M2:M'].forEach(range=>sh.getRange(range).setDataValidation(check));
+ const formula=sh.getRange('K2').getFormula();
+ if(formula.includes('J2:J'))sh.getRange('K2').setFormula(formula.replace(/J2:J/g,'M2:M'));
+ const handlers=ScriptApp.getProjectTriggers().map(t=>t.getHandlerFunction());
+ if(!handlers.includes('weddingRefresh_'))ScriptApp.newTrigger('weddingRefresh_').forSpreadsheet(book).onFormSubmit().create();
+ if(!handlers.includes('weddingEdit_'))ScriptApp.newTrigger('weddingEdit_').forSpreadsheet(book).onEdit().create();
  weddingRefresh_();
+ // Only remove the registered, verified legacy response tab.
+ if(old && old.getSheetId()!==W_SOURCE && /^專屬回覆(?:（已棄用）)?$/.test(old.getName()) &&
+    old.getRange('A1:F1').getValues()[0].join('|')===W_COLS[1].join('|')){
+   book.deleteSheet(old);
+   props.deleteProperty('wedding.tab.1');
+ }
 }
 function weddingEdit_(e){
- const id=e.range.getSheet().getSheetId();
- if(id===W_SOURCE || id===Number(PropertiesService.getScriptProperties().getProperty('wedding.tab.0'))) weddingRefresh_();
+ const sheet=e.range.getSheet(),id=sheet.getSheetId();
+ if(sheet.getName()==='回覆設定'||id===W_SOURCE||id===Number(PropertiesService.getScriptProperties().getProperty('wedding.tab.0')))weddingRefresh_();
 }
 function weddingRefresh_(){weddingLock_(()=>weddingBuild_(weddingBook_()));}
+
+// Store closed intervals so reopening never imports submissions made while locked.
+function weddingRules_(book,guests){
+ const cfg=book.getSheetByName('回覆設定');
+ if(!cfg)throw Error('請先執行更新回覆設定');
+ const value=cfg.getRange('B2').getValue(),now=Date.now();
+ const zone=book.getSpreadsheetTimeZone();
+ if(value!==''&&!(value instanceof Date))throw Error('回覆設定 B2 請選擇日期');
+ const day=value===''?'':Utilities.formatDate(value,zone,'yyyy-MM-dd');
+ const next=day && new Date(Date.parse(day+'T00:00:00Z')+86400000).toISOString().slice(0,10);
+ const cutoff=next?Utilities.parseDate(next,zone,'yyyy-MM-dd').getTime():Infinity;
+ const history=cfg.getLastRow()>4?cfg.getRange(5,1,cfg.getLastRow()-4,3).getValues():[];
+ if(guests){
+   const targets=new Map(guests.filter(g=>g[0]&&(g[9]||g[12])).map(g=>[g[5],now]));
+   if(day)targets.set('*',cutoff);
+   for(const [i,row] of history.entries()){
+     const [key,start,end]=row;
+     if(end)continue;
+     if(targets.has(key)&&(key!=='*'||+start===cutoff||(+start<=now&&cutoff<=now))){
+       targets.delete(key);
+     }else{
+       row[2]=new Date(now);
+       cfg.getRange(i+5,3).setValue(row[2]);
+     }
+   }
+   const firstNew=history.length+5;
+   for(const [key,start] of targets){
+     const row=[key,new Date(Math.max(now,start)),''];
+     history.push(row);
+   }
+   if(targets.size){
+     const extra=firstNew+targets.size-1-cfg.getMaxRows();
+     if(extra>0)cfg.insertRowsAfter(cfg.getMaxRows(),extra);
+     cfg.getRange(firstNew,1,targets.size,3).setValues(history.slice(-targets.size));
+   }
+ }
+ const windows=new Map();
+ for(const [key,start,end] of history){
+   if(!windows.has(key))windows.set(key,[]);
+   windows.get(key).push([+start,end?+end:Infinity]);
+ }
+ const blocked=(id,date)=>['*',id].some(key=>windows.get(key)?.some(([a,b])=>+date>=a&&+date<b));
+ return {closed:now>=cutoff,blocked};
+}
 function weddingText_(v){return typeof v==='string' && /^[=+@-]/.test(v) ? "'"+v : v;}
 function weddingWrite_(sh,rows,width){
  const before=sh.getLastRow()-1;
@@ -116,45 +200,43 @@ function weddingLatest_(records){
  return rows;
 }
 function weddingBuild_(book){
- const tabs=W_NAMES.map((_,i)=>weddingSheet_(book,i));
- const guests=weddingRows_(tabs[0],10),ids=new Set(),links=new Map();
+ const tabs=W_NAMES.map((_,i)=>i===1?null:weddingSheet_(book,i));
+ const guests=weddingRows_(tabs[0],13),ids=new Set(),excluded=new Set();
  const url='https://bonniedo.github.io/yo-bo-invitation/survey-preview/?share=proposal#invite=';
  guests.forEach(g=>{
    if(!g[0])return;
    if(!g[5])g[5]=Utilities.getUuid();
    if(ids.has(g[5]))throw Error('邀請 ID 重複，請確認名單');
    ids.add(g[5]);
-   String(g[8]||'').split(/[,，、 ]+/).filter(Boolean).forEach(i=>{
-     if(!/^\d+$/.test(i)||Number(i)<2||links.has(+i))throw Error('舊回覆列號錯誤或重複 '+i);
-     links.set(+i,g[5]);
-   });
+   if(g[12])excluded.add(g[5]);
  });
+ const rules=weddingRules_(book,guests);
  const raw=weddingRows_(book.getSheetById(W_SOURCE),5);
  const records=[];
  raw.forEach((r,i)=>{
    if(!r[0]||!r[1])return;
    const tag=String(r[4]||'').match(/\r?\n【邀請 ID】([a-f0-9-]{36})\s*$/i);
-   const id=tag&&ids.has(tag[1])?tag[1]:'';
+   const id=tag?tag[1]:'';
+   if((id&&(!ids.has(id)||excluded.has(id)))||rules.blocked(id,r[0]))return;
    const copy=r.slice();
    if(id)copy[4]=r[4].slice(0,tag.index).replace(/\r?\n【回覆編號】[a-f0-9]{32}$/i,'');
-   records.push(weddingParse_(copy,'原始 '+(i+2),links.get(i+2)||id));
+   records.push(weddingParse_(copy,'原始 '+(i+2),id));
  });
- weddingRows_(tabs[1],6).forEach((r,i)=>{if(r[0]&&r[1])records.push(weddingParse_(r,'專屬 '+(i+2),r[5]));});
  const rows=weddingLatest_(records),yes=rows.filter(r=>r[2]==='出席');
  const states=new Map(rows.filter(r=>r[14]).map(r=>[r[14],r[2]==='未定'?'還在考慮':r[2]]));
- if(guests.length)tabs[0].getRange(2,6,guests.length,3).setValues(guests.map(g=>[g[5],g[0]&&!g[9]?url+g[5]:'',g[0]?states.get(g[5])||'未回覆':'']));
+ if(guests.length)tabs[0].getRange(2,6,guests.length,3).setValues(guests.map(g=>[g[5],g[0]&&!g[12]?url+g[5]:'',g[0]&&g[12]?'已排除':g[0]?states.get(g[5])||'未回覆':'']));
  weddingWrite_(tabs[2],rows,17);
  weddingWrite_(tabs[3],yes.filter(r=>r[9]||r[10]||r[8]==='待確認').map(r=>[r[1],r[3],r[9],r[10],r[8],r[15],r[16]]),7);
  const paper=yes.filter(r=>r[11].includes('紙本'));
  weddingWrite_(tabs[4],paper.map(r=>[r[1],r[11],r[12],r[15]]),4);
  const sum=i=>yes.reduce((s,r)=>s+Number(r[i]),0);
- weddingWrite_(tabs[5],[['邀請名單組數',ids.size],['名單未回覆組數',guests.filter(g=>g[0]&&!states.has(g[5])).length],['已回覆未定組數',rows.filter(r=>r[2]==='未定').length],['出席人數',sum(3)],['葷食',sum(4)],['素食',sum(5)],['嬰兒椅',sum(6)],['兒童餐具',sum(7)],['基隆去程座位',sum(9)],['基隆回程座位',sum(10)],['接駁待確認組數',yes.filter(r=>r[8]==='待確認').length],['紙本喜帖份數',paper.length],['待核對紀錄',rows.filter(r=>r[16]).length],['未配對舊回覆',rows.filter(r=>!r[14]).length]],2);
+ weddingWrite_(tabs[5],[['邀請名單組數',ids.size-excluded.size],['名單未回覆組數',guests.filter(g=>g[0]&&!g[12]&&!states.has(g[5])).length],['已回覆未定組數',rows.filter(r=>r[2]==='未定').length],['出席人數',sum(3)],['葷食',sum(4)],['素食',sum(5)],['嬰兒椅',sum(6)],['兒童餐具',sum(7)],['基隆去程座位',sum(9)],['基隆回程座位',sum(10)],['接駁待確認組數',yes.filter(r=>r[8]==='待確認').length],['紙本喜帖份數',paper.length],['待核對紀錄',rows.filter(r=>r[16]).length],['無邀請 ID 回覆',rows.filter(r=>!r[14]).length]],2);
 }
 
 function weddingGuest_(book,token){
  if(typeof token!=='string'||!(/^[a-f0-9-]{36}$/i.test(token)))return null;
- const matches=weddingRows_(weddingSheet_(book,0),12).filter(g=>g[5]===token);
- return matches.length===1&&matches[0][0]&&!matches[0][9]?matches[0]:null;
+ const matches=weddingRows_(weddingSheet_(book,0),13).filter(g=>g[5]===token);
+ return matches.length===1&&matches[0][0]&&!matches[0][12]?matches[0]:null;
 }
 function weddingSummary_(book,id){
  const r=weddingRows_(weddingSheet_(book,2),17).find(row=>row[14]===id);
@@ -169,61 +251,29 @@ function weddingSummary_(book,id){
  };
 }
 // Check the raw Forms row without waiting for the reporting trigger or its lock.
-function weddingReceived_(book,id,receipt){
+function weddingReceived_(book,id,receipt,rules){
  if(!/^[a-f0-9]{32}$/.test(receipt))return false;
  const sheet=book.getSheetById(W_SOURCE);
  const last=sheet.getLastRow();
  const suffix='\n【回覆編號】'+receipt+'\n【邀請 ID】'+id;
  const start=Math.max(2,last-49);
- const contains=(row,count)=>count>0 && sheet.getRange(row,5,count,1).getValues()
-   .some(([body])=>String(body).replace(/\r\n/g,'\n').trimEnd().endsWith(suffix));
+ const contains=(row,count)=>count>0 && sheet.getRange(row,1,count,5).getValues()
+   .some(([date,,,,body])=>!rules.blocked(id,date)&&String(body).replace(/\r\n/g,'\n').trimEnd().endsWith(suffix));
  return contains(start,last-start+1)||contains(2,start-2);
 }
 function doGet(e){
  const book=weddingBook_();
+ const json=data=>ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);
+ const rules=weddingRules_(book);
+ if(e.parameter.view!=='greeting')return HtmlService.createHtmlOutput('請使用新人提供的專屬連結。');
+ if(e.parameter.policy==='1'&&!e.parameter.invite)return json({active:true,locked:rules.closed});
  const guest=weddingGuest_(book,e.parameter.invite);
- if(e.parameter.view==='greeting'){
-   if(e.parameter.receipt!==undefined){
-     const received=!!guest && weddingReceived_(book,guest[5],e.parameter.receipt);
-     return ContentService.createTextOutput(JSON.stringify({active:!!guest,received})).setMimeType(ContentService.MimeType.JSON);
-   }
-   const data=guest ? {active:true,easyRead:guest[11]===true,rawReceipt:true,display:String(guest[1]||guest[0]),note:String(guest[2]||''),reply:weddingSummary_(book,guest[5])} : {active:false};
-   return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);
+ if(!guest)return json({active:false});
+ const locked=!!guest[9]||rules.closed;
+ if(e.parameter.policy==='1')return json({active:true,locked});
+ if(e.parameter.receipt!==undefined){
+   return json({active:true,locked,received:weddingReceived_(book,guest[5],e.parameter.receipt,rules)});
  }
- if(!guest)return HtmlService.createHtmlOutput('這份邀請連結無法使用，請聯絡鑫佑或宛瑩。');
- const t=HtmlService.createTemplateFromFile('Invite');
- t.display=guest[1]||guest[0];t.note=guest[2]||'期待和你一起吃飯、聊天，為我們舉杯。';
- t.count=Number(guest[3])||1;t.bus=guest[4]===true;t.token=guest[5];
- return t.evaluate().setTitle('鑫佑與宛瑩｜婚禮出席意願').addMetaTag('viewport','width=device-width, initial-scale=1');
-}
-function weddingRecord_(g,d){
- const yes=d.state==='出席';
- if(!['出席','未定','不出席'].includes(d.state))throw Error('請選擇出席意願');
- function qty(v,max,min=0){
-   if(!/^\d+$/.test(String(v))||+v<min||+v>max)throw Error('請核對人數');
-   return +v;
- }
- const n=yes?qty(d.count,999,1):0;
- const clean=(v,len)=>String(v||'').replace(/[\r\n【】]/g,' ').trim().slice(0,len);
- const lines=[clean(d.note,500)];
- if(yes){
-   const veg=qty(d.veg,n),out=g[4]===true?qty(d.out,n):0,back=g[4]===true?qty(d.back,n):0;
-   if(!['電子','電子＋紙本'].includes(d.format))throw Error('請選擇喜帖形式');
-   const address=clean(d.address,250);
-   if(d.format==='電子＋紙本'&&!address)throw Error('請填寄送地址');
-   lines.push('【出席人數】'+n+' 位','【葷素人數】'+(n-veg)+' 葷、'+veg+' 素','【嬰兒椅】'+qty(d.chairs,n),'【兒童餐具】'+qty(d.dishes,n),'【去程】'+out,'【回程】'+back,'【喜帖形式】'+d.format);
-   if(d.format==='電子＋紙本')lines.push('【喜帖寄送地址】'+address);
- }
- return [new Date(),g[0],d.state,n,lines.filter(Boolean).join('\n'),g[5]];
-}
-function weddingReply(d){
- return weddingLock_(()=>{
-   const book=weddingBook_(),guest=weddingGuest_(book,d.token);
-   if(!guest)throw Error('連結無效');
-   const row=weddingRecord_(guest,d);
-   weddingSheet_(book,1).appendRow(row.map(weddingText_));
-   SpreadsheetApp.flush();
-   weddingBuild_(book);
-   return true;
- });
+ return json({active:true,locked,easyRead:guest[11]===true,rawReceipt:true,
+   display:String(guest[1]||guest[0]),note:String(guest[2]||''),reply:weddingSummary_(book,guest[5])});
 }
