@@ -27,7 +27,7 @@
       note.className = 'description';
       note.style.cssText = 'white-space:pre-line;overflow-wrap:anywhere;max-width:28em;margin:0.5em auto;font-size:clamp(19px,5.4vw,26px);line-height:1.65';
       note.textContent = guest.note;
-      document.querySelector('.hero .description').before(note);
+      document.querySelector('.hero .description').after(note);
     }
   }
   function writeCard(name) {
