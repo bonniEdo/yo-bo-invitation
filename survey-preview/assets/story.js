@@ -10,7 +10,6 @@
     }, {once:true});
     reader.showModal();
     body.scrollTop = 0;
-    body.focus({preventScroll:true});
   });
   body.tabIndex = 0;
   reader.querySelectorAll('button').forEach(button => {

@@ -57,7 +57,8 @@ html:has(#story-dialog[open]) { overflow:hidden }
 .story-title-names { display:block; font-size:.78em; margin-top:.25em }
 #story-dialog #story-close { font-size:16px; white-space:nowrap; padding:.4em .75em }
 .story-reader-body { overflow:auto; overscroll-behavior:contain; padding:0 7%; line-height:1.85 }
-.story-reader-body:focus { outline-offset:-3px }
+#story-reader-title:focus, .story-reader-body:focus { outline:none }
+.story-reader-body:focus-visible { outline:2px solid #94683f; outline-offset:-3px }
 .story-reader-lead,.story-reader-ending { text-align:center; margin:2em 0; color:#755035 }
 .story-reader-lead { font-size:clamp(16px,4.25vw,23px) }
 .story-chapter { border-top:1px solid var(--line); padding:1.4em 0 .7em }
