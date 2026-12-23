@@ -291,7 +291,9 @@
     checking = snapshot;
     viewLatest.hidden = true;
     dialog.classList.add('checking');
-    receipt.textContent = '確認中，請稍候…';
+    receipt.textContent = '';
+    title.textContent = originalTitle;
+    title.focus({preventScroll:true});
     try {
       for (let attempt = 0; attempt < 3; attempt++) {
         if (attempt) await new Promise(resolve => setTimeout(resolve, 1500));
@@ -313,6 +315,7 @@
     } finally {
       if (checking === snapshot) {
         checking = null;
+        if (form.hidden) title.textContent = '您的出席回覆';
         dialog.classList.remove('checking');
       }
     }
@@ -534,8 +537,10 @@
       body=params;
     }catch{status.textContent='目前無法送出，請直接聯絡鑫佑或宛瑩。';return;}
     if(!navigator.onLine){status.textContent='目前沒有網路，請連線後再試一次。';return;}
-    pending=true;submit.disabled=true;submit.textContent='送信中，先別關喔！';status.textContent='';
+    pending=true;submit.disabled=true;status.textContent='';
     dialog.classList.add('sending');
+    const editingTitle = title.textContent;
+    title.textContent = originalTitle;
     dialog.querySelector('.modal-body').scrollTop = 0;
     title.focus({preventScroll:true});
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
@@ -573,7 +578,7 @@
       document.getElementById('invitation-confirmation').textContent={digital:'已預定『電子喜帖』',paper:'已預訂『電子＋紙本喜帖』',both:'已預訂『兩種喜帖』'}[record.invitationFormat] || '';
       document.getElementById('invitation-confirmation').hidden=!record.invitationFormat;
       document.getElementById('success-title').focus({preventScroll:true});
-    }catch{dialog.classList.remove('sending');status.textContent='還沒確認送達，內容有留著喔！';status.focus();}
+    }catch{title.textContent=editingTitle;dialog.classList.remove('sending');status.textContent='還沒確認送達，內容有留著喔！';status.focus();}
     finally{dialog.classList.remove('sending');clearTimeout(timer);pending=false;submit.disabled=false;submit.textContent='送出意願 ♡';}
   });
 })();
