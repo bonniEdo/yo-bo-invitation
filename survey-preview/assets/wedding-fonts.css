@@ -19,7 +19,6 @@ body, body * {
 
 /* The greeting response selects the face before the envelope opens. */
 :root.easy-read {
-  --reading-boost:2px;
   --ink:#20251c;
   --muted:#393e32;
 }
@@ -27,7 +26,7 @@ body, body * {
   -webkit-text-stroke-width:.012em!important;
 }
 .easy-read #card-name { stroke-width:.02em }
-.easy-read #reply-review { font-size:23px; line-height:1.7 }
+.easy-read #reply-review { line-height:1.7 }
 .easy-read .story-reader-body { line-height:2 }
 .easy-read .hero-copy .description, .easy-read .story-invite { line-height:2 }
 .easy-read #survey-form label { line-height:1.65 }

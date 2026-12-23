@@ -187,7 +187,7 @@ function doGet(e){
      const received=!!guest && weddingReceived_(book,guest[5],e.parameter.receipt);
      return ContentService.createTextOutput(JSON.stringify({active:!!guest,received})).setMimeType(ContentService.MimeType.JSON);
    }
-   const data=guest ? {active:true,easyRead:guest[11]===true||(Number.isInteger(guest[11])&&guest[11]>=50),rawReceipt:true,display:String(guest[1]||guest[0]),note:String(guest[2]||''),reply:weddingSummary_(book,guest[5])} : {active:false};
+   const data=guest ? {active:true,easyRead:guest[11]===true,rawReceipt:true,display:String(guest[1]||guest[0]),note:String(guest[2]||''),reply:weddingSummary_(book,guest[5])} : {active:false};
    return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);
  }
  if(!guest)return HtmlService.createHtmlOutput('這份邀請連結無法使用，請聯絡鑫佑或宛瑩。');

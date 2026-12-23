@@ -72,8 +72,7 @@ function test(require,html){
  guest[10]="private message";guest[11]=true;
  assert.equal(greeting().easyRead,true);
  assert(!JSON.stringify(greeting()).includes(guest[10]));
- guest[11]=49;assert.equal(greeting().easyRead,false);
- guest[11]=50;assert.equal(greeting().easyRead,true);
+ guest[11]=50;assert.equal(greeting().easyRead,false);
  guest[11]=false;assert.equal(greeting().easyRead,false);
  assert.equal(check(receipt).received,false);
  raw.push([new Date(Date.now()+60000),'測試','肯定去的辣','2 位',
