@@ -9,6 +9,7 @@
     const guest = await request;
     if (guest?.active !== true || !guest.display) return;
     replyId = invite;
+    document.getElementById('invite-warning').hidden = false;
     rawReceipt = guest.rawReceipt === true;
     previousReply = guest.reply || null;
     const home = document.querySelector('.wordmark[href="#top"]');
@@ -292,6 +293,24 @@
   const receipt = review.querySelector('h3');
   const messagePlaceholder = fields.message.placeholder;
   let submitted = null;
+  let pendingNote = '';
+  let localNote = '';
+  function noteKey() { return 'wedding:note:' + replyId; }
+
+  function addNoteViewer(item) {
+    item.append(document.getElementById('note-receipt').content.cloneNode(true));
+    if (!localNote) return;
+    const details = document.createElement('details');
+    const toggle = document.createElement('summary');
+    const body = document.createElement('div');
+    toggle.textContent = '👀 查看留言';
+    details.addEventListener('toggle', () => {
+      toggle.textContent = details.open ? '收起留言' : '👀 查看留言';
+      body.textContent = details.open ? '這個瀏覽器上次送出的留言：\n' + localNote : '';
+    });
+    details.append(toggle,body);
+    item.append(details);
+  }
   let checking = null;
 
   // Google Forms posts are opaque. Check only fields exposed in the masked summary.
@@ -330,6 +349,11 @@
           if (!matchesSubmission(guest.reply, snapshot)) continue;
           previousReply = guest.reply;
         }
+        if (pendingNote) {
+          localNote = pendingNote;
+          try { localStorage.setItem(noteKey(), localNote); } catch { /* This tab only. */ }
+        }
+        pendingNote = '';
         submitted = null;
         // A late response must not replace changes already being typed.
         if (form.hidden) restoreReply(previousReply);
@@ -387,7 +411,10 @@
     }
     if (r.hasMessage) {
       fields.message.placeholder = '留白保留上次留言，填寫新內容即可取代';
-      values.push(['給新人的話',submitted ? '已填寫，內容保密' : '已收到，內容保密']);
+      if (!localNote && !submitted) {
+        try { localNote = localStorage.getItem(noteKey()) || ''; } catch { /* Storage disabled. */ }
+      }
+      values.push(['給新人的話',submitted ? '已填寫' : '我們收到啦 ']);
     }
     const list = review.querySelector('dl');
     for (const [label,value] of values) {
@@ -403,6 +430,7 @@
           item.append(part);
         }
       }
+      if (label === '給新人的話' && !submitted) addNoteViewer(item);
       list.append(key,item);
     }
     entry.textContent = '修改回覆 ♡';
@@ -410,6 +438,9 @@
   }
   function startEditing() {
     dialog.classList.remove('checking');
+    const opened = review.querySelector('details[open]');
+    if (opened && !fields.message.value) fields.message.value = localNote;
+    if (opened) opened.open = false;
     review.hidden = true;
     form.hidden = false;
     title.textContent = '修改出席回覆';
@@ -434,6 +465,8 @@
     document.getElementById('survey-dialog-title').focus({preventScroll:true});
   }
   dialog.addEventListener('close', () => {
+    const opened = review.querySelector('details[open]');
+    if (opened) opened.open = false;
     if (!saved) return;
     document.body.style.cssText = saved.css;
     window.scrollTo({top:saved.top,behavior:'instant'});
@@ -584,6 +617,7 @@
         const split = previousReply && previousReply.out !== previousReply.back &&
           record.busCount === Math.max(previousReply.out, previousReply.back);
         const { postalAddress, message, ...summary } = record;
+        pendingNote = message;
         submitted = {
           ...summary, receiptId,
           out: split ? previousReply.out : record.busCount,
