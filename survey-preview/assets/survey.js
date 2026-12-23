@@ -79,13 +79,17 @@
     }
     const letter = document.getElementById('letter-intro');
     clearTimeout(window.introGuard);
-    window.introGuard = setTimeout(() => root.classList.remove("opening"), 3500);
+    window.introGuard = setTimeout(() => root.classList.remove("opening"), 5500);
     if (letter && root.classList.contains('opening') && (replyId || !reducedMotion.matches)) {
       if (replyId) writeCard(document.querySelector('.hero .eyebrow').textContent);
       letter.classList.add('unfold');
       const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
-      if (!reducedMotion.matches) await delay(1050);
-      if (replyId) await delay(1500);
+      if (!reducedMotion.matches) {
+        const pop = letter.querySelector(".card").getAnimations?.().find(a => a.animationName === "pop-card");
+        if (pop) await pop.finished.catch(() => {});
+        else await delay(1050);
+      }
+      if (replyId) await delay(3000);
     }
     clearTimeout(window.introGuard);
     root.classList.remove('opening');
