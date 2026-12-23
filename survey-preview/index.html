@@ -125,6 +125,7 @@
   })();
 </script>
 <link rel="stylesheet" href="assets/survey.css?v=proposal-hd"><link rel="stylesheet" href="assets/wedding-fonts.css?v=a92f99647299"><link rel="stylesheet" href="assets/survey-type-size.css?v=photo-motion-2">
+<link rel="stylesheet" href="assets/story.css">
 </head>
 <body>
 <div id="letter-intro" role="status">
@@ -175,7 +176,15 @@
   <small>正在為您打開邀請函</small>
 </div>
 <header class="masthead"><a href="#top" class="wordmark"><span class="couple-names">『 鑫佑 & 宛瑩 』</span><small lang="en">Walker & Bonnie</small></a><span class="edition" aria-label="婚禮出席・意願調查">婚禮出席<span class="edition-dot" aria-hidden="true">●</span>意願調查</span></header>
-<main id="top"><section class="hero" aria-labelledby="hero-title"><div class="hero-copy"><p class="eyebrow">親愛的家人與朋友們</p><h1 id="hero-title">我們要結婚了!<span class="title-hearts" aria-hidden="true"><i>♥</i><i>♥</i><i>♥</i><i>♥</i></span></h1><h1 id="hero-celebration"><span class="sun-dot">🎉🎉🎉</span></h1><p class="description">想先了解您的<span class="attendance-highlight">出席意願</span><span class="reply-heart" aria-hidden="true">♥</span><br>方便安排座位與餐點。</p></div><figure class="portrait">
+<main id="top"><section class="hero" aria-labelledby="hero-title"><div class="hero-copy"><p class="eyebrow">親愛的家人與朋友們</p><h1 id="hero-title">我們要結婚了!<span class="title-hearts" aria-hidden="true"><i>♥</i><i>♥</i><i>♥</i><i>♥</i></span></h1>
+<div class="story-invite">
+  <p>從同事、酒友，到一輩子的旅伴。<br>想和你分享，我們的故事。</p>
+  <button type="button" id="story-read" aria-haspopup="dialog" aria-controls="story-dialog">
+    <img src="../assets/olaf-story.webp" width="58" height="58" alt="">
+    翻開我們的小故事 <span aria-hidden="true">→</span>
+  </button>
+</div>
+<p class="description">想邀請你一起見證這個重要的日子，<br>也想先了解你的<span class="attendance-highlight">出席意願</span><span class="reply-heart" aria-hidden="true">♥</span><br>方便我們安排座位與餐點。</p></div><figure class="portrait">
 <button type="button" class="photo-switch" aria-label="切換至雪人合照">
   <picture><img src="assets/proposal-hd.jpg" width="1600" height="1440" alt="鑫佑與宛瑩抱著花束的求婚合照" fetchpriority="high"></picture>
   <picture hidden>
@@ -218,4 +227,63 @@
   </template>
   <button class="button" id="view-latest" type="button" hidden>重新確認同步狀態</button>
   <button class="button" id="edit-reply" type="button">修改回覆</button>
-</section><form id="survey-form"><div class="field"><label for="guest-name">您的姓名 <span class="required-choice">必填</span></label><input id="guest-name" name="guestName" autocomplete="name" required maxlength="80" placeholder="我們能認出你的名字"></div><fieldset><legend>您的出席意願 <span class="required-choice">必選</span></legend><div class="choices"><label><input type="radio" name="attendance" value="yes" required><span>一定要去！！</span></label><label><input type="radio" name="attendance" value="maybe" required><span>我猶豫一下下 🥸</span></label><label><input type="radio" name="attendance" value="no" required><span>那天有安排了，我們另約！</span></label></div></fieldset><p id="no-attendance-reaction" class="attendance-reaction" role="status" hidden>0 人出席 <span aria-label="哭哭">😭</span></p><div class="field" id="count-field" hidden><label for="guest-count">預計出席人數 <span class="required-choice">包含自己</span></label><input id="guest-count" name="guestCount" type="number" inputmode="numeric" min="1" step="1" required disabled></div><fieldset id="meal-field" hidden disabled><div class="field"><label for="vegetarian-count">素食需求 <span class="required-choice">必填</span></label><input id="vegetarian-count" name="vegetarianCount" type="number" inputmode="numeric" min="0" step="1" value="0" required></div><p id="meal-summary" class="field-help" aria-live="polite"></p></fieldset><fieldset id="child-field" hidden disabled><legend>兒童用品需求</legend><div class="choices"><label><input type="checkbox" id="needs-child-items"><span>需要嬰兒椅或兒童餐具</span></label></div><div id="child-counts" hidden><div class="field"><label for="highchair-count">嬰兒椅數量 <span class="required-choice">必填</span></label><input id="highchair-count" name="highchairCount" type="number" inputmode="numeric" min="0" step="1" value="0" required></div><div class="field"><label for="tableware-count">兒童餐具份數 <span class="required-choice">必填</span></label><input id="tableware-count" name="tablewareCount" type="number" inputmode="numeric" min="0" step="1" value="0" required></div></div></fieldset><fieldset id="bus-field" hidden disabled><legend>交通需求</legend><div class="choices"><label><input type="checkbox" name="bus" value="yes"><span>需要基隆遊覽車接駁</span></label></div><p class="field-help bus-location">預計<span class="transport-highlight">愛三路</span>附近，<span class="transport-highlight">婚宴來回接駁</span>。</p></fieldset><div class="field" id="bus-count-field" hidden><label for="bus-count">搭車人數 <span class="required-choice">必填</span></label><input id="bus-count" name="busCount" type="number" inputmode="numeric" min="1" step="1" value="1" required disabled></div><fieldset id="invitation-format-field"><legend>喜帖形式</legend><p class="field-help invitation-note">婚禮前三週會送上<span class="invitation-blue">電子喜帖（極繁主義風）</span>。</p><div class="choices invitation-choices"><label><input type="checkbox" name="invitationFormat" value="paper"><span>我也需要<span class="invitation-blue">紙本喜帖 <small class="invitation-style">（極簡主義風）</small></span></span></label></div></fieldset><label id="address-option" hidden><input type="checkbox" id="keep-address"><span id="address-hint"></span></label><div class="field" id="postal-address-field" hidden><label for="postal-address">紙本喜帖寄送地址 <span class="required-choice">必填</span></label><input id="postal-address" name="postalAddress" type="text" autocomplete="street-address" maxlength="250" placeholder="郵遞區號、縣市、完整地址" disabled></div><div class="field"><label for="message">有沒有想對我們說的話？</label><textarea id="message" name="message" rows="2" maxlength="500" placeholder="留一句祝福，或分享一段我們的回憶。"></textarea></div><p id="form-status" class="form-status" role="status" tabindex="-1"></p><button id="submit-button" class="button primary" type="submit">送出意願 <span aria-hidden="true">♡</span></button></form><section id="survey-success" hidden aria-labelledby="success-title"><div class="success-heart" aria-hidden="true"><span class="success-heart-main">♥</span><i>♥</i><i>♥</i><i>♥</i><i>♥</i></div><h2 id="success-title" tabindex="-1">謝謝您的回覆</h2><p id="response-summary"></p><p id="receipt-note"></p><p id="invitation-confirmation"></p><button class="button primary" id="survey-done" type="button">完成</button></section></div></div></dialog><script src="survey-config.js?v=guest-count-pass"></script><script src="assets/survey.js?v=photo-motion-2"></script></body></html>
+</section><form id="survey-form"><div class="field"><label for="guest-name">您的姓名 <span class="required-choice">必填</span></label><input id="guest-name" name="guestName" autocomplete="name" required maxlength="80" placeholder="我們能認出你的名字"></div><fieldset><legend>您的出席意願 <span class="required-choice">必選</span></legend><div class="choices"><label><input type="radio" name="attendance" value="yes" required><span>一定要去！！</span></label><label><input type="radio" name="attendance" value="maybe" required><span>我猶豫一下下 🥸</span></label><label><input type="radio" name="attendance" value="no" required><span>那天有安排了，我們另約！</span></label></div></fieldset><p id="no-attendance-reaction" class="attendance-reaction" role="status" hidden>0 人出席 <span aria-label="哭哭">😭</span></p><div class="field" id="count-field" hidden><label for="guest-count">預計出席人數 <span class="required-choice">包含自己</span></label><input id="guest-count" name="guestCount" type="number" inputmode="numeric" min="1" step="1" required disabled></div><fieldset id="meal-field" hidden disabled><div class="field"><label for="vegetarian-count">素食需求 <span class="required-choice">必填</span></label><input id="vegetarian-count" name="vegetarianCount" type="number" inputmode="numeric" min="0" step="1" value="0" required></div><p id="meal-summary" class="field-help" aria-live="polite"></p></fieldset><fieldset id="child-field" hidden disabled><legend>兒童用品需求</legend><div class="choices"><label><input type="checkbox" id="needs-child-items"><span>需要嬰兒椅或兒童餐具</span></label></div><div id="child-counts" hidden><div class="field"><label for="highchair-count">嬰兒椅數量 <span class="required-choice">必填</span></label><input id="highchair-count" name="highchairCount" type="number" inputmode="numeric" min="0" step="1" value="0" required></div><div class="field"><label for="tableware-count">兒童餐具份數 <span class="required-choice">必填</span></label><input id="tableware-count" name="tablewareCount" type="number" inputmode="numeric" min="0" step="1" value="0" required></div></div></fieldset><fieldset id="bus-field" hidden disabled><legend>交通需求</legend><div class="choices"><label><input type="checkbox" name="bus" value="yes"><span>需要基隆遊覽車接駁</span></label></div><p class="field-help bus-location">預計<span class="transport-highlight">愛三路</span>附近，<span class="transport-highlight">婚宴來回接駁</span>。</p></fieldset><div class="field" id="bus-count-field" hidden><label for="bus-count">搭車人數 <span class="required-choice">必填</span></label><input id="bus-count" name="busCount" type="number" inputmode="numeric" min="1" step="1" value="1" required disabled></div><fieldset id="invitation-format-field"><legend>喜帖形式</legend><p class="field-help invitation-note">婚禮前三週會送上<span class="invitation-blue">電子喜帖（極繁主義風）</span>。</p><div class="choices invitation-choices"><label><input type="checkbox" name="invitationFormat" value="paper"><span>我也需要<span class="invitation-blue">紙本喜帖 <small class="invitation-style">（極簡主義風）</small></span></span></label></div></fieldset><label id="address-option" hidden><input type="checkbox" id="keep-address"><span id="address-hint"></span></label><div class="field" id="postal-address-field" hidden><label for="postal-address">紙本喜帖寄送地址 <span class="required-choice">必填</span></label><input id="postal-address" name="postalAddress" type="text" autocomplete="street-address" maxlength="250" placeholder="郵遞區號、縣市、完整地址" disabled></div><div class="field"><label for="message">有沒有想對我們說的話？</label><textarea id="message" name="message" rows="2" maxlength="500" placeholder="留一句祝福，或分享一段我們的回憶。"></textarea></div><p id="form-status" class="form-status" role="status" tabindex="-1"></p><button id="submit-button" class="button primary" type="submit">送出意願 <span aria-hidden="true">♡</span></button></form><section id="survey-success" hidden aria-labelledby="success-title"><div class="success-heart" aria-hidden="true"><span class="success-heart-main">♥</span><i>♥</i><i>♥</i><i>♥</i><i>♥</i></div><h2 id="success-title" tabindex="-1">謝謝您的回覆</h2><p id="response-summary"></p><p id="receipt-note"></p><p id="invitation-confirmation"></p><button class="button primary" id="survey-done" type="button">完成</button></section></div></div></dialog><script src="survey-config.js?v=guest-count-pass"></script><script src="assets/survey.js?v=photo-motion-2"></script>
+<dialog id="story-dialog" aria-labelledby="story-reader-title"><div class="story-reader-shell"><header class="story-reader-header"><div><h2 id="story-reader-title" tabindex="-1">那些年的小故事<span class="story-title-names" lang="en">『Walker &amp; Bonnie』</span></h2></div><button id="story-close" type="button" class="action-control">關閉 ×</button></header><div class="story-reader-body"><p class="story-reader-lead"><strong>當時的我們還不知道<br>那個一起下班、一起出去玩的人<br>後來會成為最想一起回家的人。</strong></p><section class="story-chapter" aria-labelledby="story-chapter-1"><span class="chapter-number" aria-hidden="true">01</span><h3 id="story-chapter-1"><span class="pronoun-blue">他</span>先遇見了仙女，<span class="pronoun-pink">她</span>後來發現了帥哥。</h3>
+  <p>故事開始在 2021 年，口罩還是日常穿搭的一部分。<span class="pronoun-pink">她</span>進公司的第一天，<span class="pronoun-blue">他</span>看著戴口罩的<span class="pronoun-pink">她</span>，心裡想著：「新來的同事，怎麼像仙女一樣。」</p>
+  <p>臉都還沒看完整，心動倒是已經先開始了。於是，<span class="pronoun-blue">他</span>開始約<span class="pronoun-pink">她</span>和同事們一起去酒吧。至於是剛好想喝酒，還是剛好想見<span class="pronoun-pink">她</span>，答案應該滿明顯的。</p>
+  <p>後來，<span class="pronoun-blue">他</span>開始教<span class="pronoun-pink">她</span>寫程式。</p>
+  <p>程式有沒有學會先不說，但<span class="pronoun-pink">她</span>開始覺得——「欸，<span class="pronoun-blue">他</span>好像越來越帥了。」</p>
+  <p>一個先被外表吸引，一個慢慢被相處打動。在那些看起來很普通的日子裡，我們悄悄成了彼此的特別。</p>
+</section>
+<section class="story-chapter" aria-labelledby="story-chapter-2"><span class="chapter-number" aria-hidden="true">02</span><h3 id="story-chapter-2">那晚的紀錄：一人 9 杯 Shot。</h3>
+  <p>有一次，我們和朋友一起去了酒吧。原本只是喝喝調酒、聊聊天，幾杯調酒過後，大家就開始喝起了 Shot。</p>
+  <p>最後的戰績是：一個人，9 杯。對，是每個人 9 杯。至於那晚怎麼收尾的……</p>
+  <p><span class="pronoun-blue">他</span>和朋友好像先在路邊短暫「休息」了一下。<span class="pronoun-pink">她</span>則回到家，躺上房間裡的白色毛毛地毯，直接進入睡眠模式。床明明就在旁邊，但那晚的<span class="pronoun-pink">她</span>，覺得毛毛地毯就夠舒服了。</p>
+  <p>仙女也是需要降落的。那天選的是白色毛毛款停機坪。</p>
+  <p>後來，我們還是常常一起出去。只是漸漸地，從一群人的聚會，變成了兩個人的約會。</p>
+</section>
+<section class="story-chapter" aria-labelledby="story-chapter-3"><span class="chapter-number" aria-hidden="true">03</span><h3 id="story-chapter-3"><span class="pronoun-blue">他</span>想牽手，<span class="pronoun-pink">她</span>以為<span class="pronoun-blue">他</span>小看<span class="pronoun-pink">她</span>。</h3>
+  <p>那天，我們一起去爬象山。下山的路上飄起小雨，路有點滑。<span class="pronoun-blue">他</span>怕<span class="pronoun-pink">她</span>跌倒，伸手想牽<span class="pronoun-pink">她</span>。而<span class="pronoun-pink">她</span>，非常俐落地把<span class="pronoun-blue">他</span>的手拍開。</p>
+  <p><span class="pronoun-blue">他</span>想的是：「路很滑，讓我牽著<span class="pronoun-pink">妳</span>。」<br><span class="pronoun-pink">她</span>想的是：「瞧不起誰啊，我才不會滑倒。」</p>
+  <p><span class="pronoun-pink">她</span>顧著證明自己站得穩，完全沒發現，旁邊那個人的心已經碎了一地。<br>直到現在，<span class="pronoun-blue">他</span>都堅持把那天叫作——「象山心碎之旅」。</p>
+  <p>回家後，<span class="pronoun-blue">他</span>帶著那顆受傷的心，決定這次不要再靠暗示了。於是傳訊息告訴<span class="pronoun-pink">她</span>，說<span class="pronoun-blue">他</span>喜歡<span class="pronoun-pink">她</span>，問<span class="pronoun-pink">她</span>到底有沒有興趣，要不要當<span class="pronoun-blue">他</span>的女朋友。</p>
+  <p><span class="pronoun-pink">她</span>說：「可以試試看。」沒有華麗的台詞，就這樣，我們開始了。</p>
+  <p>那天沒牽到的手，後來還有好多機會，可以慢慢牽。</p>
+</section>
+<section class="story-chapter" aria-labelledby="story-chapter-4"><span class="chapter-number" aria-hidden="true">04</span><h3 id="story-chapter-4">第一次見家長，先登場的是金髮，後登場的是低音炮。</h3>
+  <p>第一次一起回<span class="pronoun-pink">她</span>家的那天晚上，<span class="pronoun-blue">他</span>留著一頭及背的金色長髮。爸媽先看見了<span class="pronoun-blue">他</span>的背影，還以為女兒帶了個女生回來。</p>
+  <p>直到<span class="pronoun-blue">他</span>轉過身，用低沉的嗓音喊了一聲<br>「叔叔好。」<br>爸爸嚇了一跳。</p>
+  <p>後來，這位金色長髮、低音炮的男朋友，慢慢成了家裡熟悉的身影，也即將成為家裡的一份子。</p>
+</section>
+<section class="story-chapter" aria-labelledby="story-chapter-5"><span class="chapter-number" aria-hidden="true">05</span><h3 id="story-chapter-5"><span class="pronoun-pink">她</span>想再回去一次，<span class="pronoun-blue">他</span>說，那就一起。</h3>
+  <p><span class="pronoun-pink">她</span>曾經在英國讀碩士。那時候忙著唸書，心裡一直留著一個小小的願望：想再回去一次，好好生活，慢慢看看。</p>
+  <p><span class="pronoun-blue">他</span>沒有去過歐洲，英文也還在「可以再進步」的階段。後來，我們都抽中了英國打工度假的籤。</p>
+  <p><span class="pronoun-blue">他</span>沒有猶豫，願意和<span class="pronoun-pink">她</span>一起出發。<span class="pronoun-pink">她</span>想重訪的地方，就這樣成了我們共同的新冒險。</p>
+  <p><span class="pronoun-blue">他</span>遠端工作，<span class="pronoun-pink">她</span>在咖啡廳當服務生。</p>
+  <p>我們在那裡工作、學英文、交朋友，一起摸索異鄉的日常，也慢慢找到自己的生活步調。原本陌生的街道，變成了熟悉的回家路。原本不認識的人，變成了會約著見面、惦記彼此的朋友。</p>
+  <p>因為有彼此，也有了朋友，那個很遠的地方，慢慢住出了家的感覺，成了我們的第二個家鄉。</p>
+  <p>原來，和喜歡的人一起過生活，連冷得要死的日常，都會變成後來很想念的時光。</p>
+</section>
+<section class="story-chapter" aria-labelledby="story-chapter-6"><span class="chapter-number" aria-hidden="true">06</span><h3 id="story-chapter-6">旅行清單越來越長，身邊一直是同一個人。</h3>
+  <p>住在英國的日子裡，我們也一起去了好多地方。第一站，是比利時。</p>
+  <p>布魯日的街景，美得像我們想像中的中古世紀。那些原本只在圖片裡看過的風景，就這樣，成了兩個人一起走過的路。</p>
+  <p>後來，我們在瑞士看雪、玩雪，在挪威看峽灣、搭過夜火車，在瑞典體驗當地生活，在芬蘭挑戰冰浴，在德國一起參加啤酒節。</p>
+  <p>有些記得的是風景，有些記得的是當下發生的小事。還有些照片，一翻出來，就知道對方接下來會笑什麼。</p>
+  <p>大家說，旅行可以看出兩個人適不適合在一起。我們一起走過了許多地方，依然期待著下一趟旅行。而最期待的是，往後的每一站，都可以一直有彼此。</p>
+</section>
+<section class="story-chapter" aria-labelledby="story-chapter-7"><span class="chapter-number" aria-hidden="true">07</span><h3 id="story-chapter-7">回到台灣，故事繼續。</h3>
+  <p>後來，我們一起回到台灣，繼續工作、生活，也繼續計畫下一次去哪裡玩。</p>
+  <p>從「下班要不要一起出去？」到「晚餐要吃什麼？」從同事、酒友，到戀人、旅伴，現在，我們想成為彼此的家人。</p>
+  <p>我們很喜歡，那些一起出去玩的故事。也很珍惜，那些沒有特別發生什麼、卻有對方陪著的日子。</p>
+  <p>當初那句「可以試試看」，走到今天，已經變成——「以後的旅行，都一起吧。」</p>
+  <p>去很遠的地方，或是一起回家。</p>
+</section>
+<section class="story-chapter" aria-labelledby="story-chapter-8"><span class="chapter-number" aria-hidden="true">08</span><h3 id="story-chapter-8"><span class="pronoun-blue">你</span>的朋友、我的朋友，後來都是我們的朋友。</h3>
+  <p><span class="pronoun-blue">他</span>的朋友大多在台北，<span class="pronoun-pink">她</span>的朋友大多在新竹。在一起之後，我們的生活裡，也多了彼此的朋友。</p>
+  <p>一起吃飯、喝酒、聊天，偶爾抽著水煙，把近況聊成笑話，再把笑話聊成回憶。</p>
+  <p>原本是「陪<span class="pronoun-blue">他</span>去見朋友」、「帶<span class="pronoun-pink">她</span>認識朋友」，後來，不知不覺變成了——「我們什麼時候再約大家？」</p>
+  <p>而婚禮這一天，終於可以把台北、新竹，還有一路上認識的朋友們，約到同一個地方。</p>
+  <p>這次，就一起來吃飯、聊天，為我們舉杯吧。</p>
+</section>
+<div class="story-reader-ending"><p>從同事、酒友，到戀人、旅伴。<br>下一站，是家人。</p><button type="button" id="story-reader-back" class="action-control">回到邀請函 ♡</button></div></div></div></dialog>
+<script src="assets/story.js"></script></body></html>

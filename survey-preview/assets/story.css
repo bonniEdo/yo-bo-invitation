@@ -1,0 +1,72 @@
+.story-invite {
+  margin: 1em 0;
+  padding-bottom: 1.2em;
+  border-bottom: 1px solid var(--line);
+  color: #78533b;
+  font-size: clamp(18px,5.2vw,25px);
+  line-height: 1.8;
+}
+.story-invite p { margin: 0 0 .75em }
+#story-read, #story-dialog button {
+  background: #fff9ef;
+  border: 1px solid #bc9168;
+  color: #68452f;
+  border-radius: 99px;
+  padding: .5em 1em;
+  font: inherit;
+  cursor: pointer;
+  min-height: 44px;
+}
+#story-read {
+  display: inline-flex;
+  gap: .45em;
+  align-items: center;
+  font-size: clamp(18px,5vw,23px);
+  padding: .3em .85em .3em .6em;
+}
+#story-read img { width: 2.6em; height: 2.6em; object-fit: contain }
+#story-read:hover, #story-dialog button:hover { background:#fff1d9 }
+.hero-copy .story-invite ~ p.description {
+  font-size: clamp(16px,4.9vw,24px);
+  white-space: normal;
+  text-wrap: balance;
+}
+html:has(#story-dialog[open]) { overflow:hidden }
+#story-dialog {
+  padding:0;
+  width:min(94vw,740px);
+  max-width:none;
+  height:90vh;
+  height:90dvh;
+  max-height:none;
+  border:1px solid #d7c9b3;
+  border-radius:18px;
+  color:var(--ink);
+  background:linear-gradient(90deg,#e9e3d5, var(--paper) 3%);
+  font:inherit;
+  font-size:clamp(18px,5vw,23px);
+  overflow:hidden;
+}
+#story-dialog::backdrop { background:#24231899 }
+.story-reader-shell { display:flex; flex-direction:column; height:100% }
+.story-reader-header {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:.7em 5%; border-bottom:1px solid var(--line);
+}
+#story-reader-title { font:inherit; color:#94683f; margin:0; font-size:1.2em }
+.story-title-names { display:block; font-size:.78em; margin-top:.25em }
+#story-dialog #story-close { font-size:16px; white-space:nowrap; padding:.4em .75em }
+.story-reader-body { overflow:auto; overscroll-behavior:contain; padding:0 7%; line-height:1.85 }
+.story-reader-body:focus { outline-offset:-3px }
+.story-reader-lead,.story-reader-ending { text-align:center; margin:2em 0; color:#755035 }
+.story-reader-lead { font-size:clamp(16px,4.25vw,23px) }
+.story-chapter { border-top:1px solid var(--line); padding:1.4em 0 .7em }
+.story-chapter h3 { margin:.3em 0 .8em; font-size:1.17em; line-height:1.5 }
+.story-chapter p { margin:.8em 0 }
+.chapter-number { color:#af6740; letter-spacing:.12em }
+.pronoun-blue { color:#326cb0 }
+.pronoun-pink { color:#c14e78 }
+@media (prefers-reduced-motion:no-preference) {
+  #story-dialog[open] { transform-origin:left center; animation:story-open .45s ease-out }
+  @keyframes story-open { from { opacity:.3; transform:perspective(1300px) rotateY(55deg) } }
+}
