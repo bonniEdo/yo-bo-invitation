@@ -3,7 +3,7 @@
   let previousReply = null;
   let rawReceipt = false;
   let replyId = '';
-  let replyTitle = '您的出席回覆';
+  let replyPrefix = '您的';
   let cardName = '';
   async function personalize({invite, request}) {
     const guest = await request;
@@ -21,7 +21,7 @@
     heading.style.cssText = 'white-space:normal;overflow-wrap:anywhere';
     cardName = guest.display.trim();
     const name = cardName.replace(/^親愛的\s*/, '').replace(/^『(.*)』$/u, '$1').trim();
-    if (name) replyTitle = `『${name}』的出席回覆`;
+    if (name) replyPrefix = `『${name}』的`;
     if (name) {
       const guestName = document.createElement("span");
       guestName.className = "guest-name";
@@ -290,10 +290,16 @@
   const originalTitle = title.textContent;
   const entry = document.querySelector('[data-survey-open]');
   const fields = form.elements;
+  function renderReplyTitle() {
+    const suffix = document.createElement('span');
+    suffix.style.whiteSpace = 'nowrap';
+    suffix.textContent = '出席回覆';
+    title.replaceChildren(replyPrefix, suffix);
+  }
   function showReview() {
     form.hidden = true;
     review.hidden = false;
-    title.textContent = replyTitle;
+    renderReplyTitle();
     dialog.querySelector('.modal-body').scrollTop = 0;
   }
   const editReply = document.getElementById('edit-reply');
@@ -374,7 +380,7 @@
     } finally {
       if (checking === snapshot) {
         checking = null;
-        if (form.hidden) title.textContent = replyTitle;
+        if (form.hidden) renderReplyTitle();
         dialog.classList.remove('checking');
       }
     }

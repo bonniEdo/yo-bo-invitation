@@ -335,7 +335,25 @@ legend>span,.field>label>span{display:inline-block;white-space:nowrap}
   .easy-read .masthead .edition { font-size:min(32px, 9.5vw) }
   .easy-read #hero-title { font-size:min(52px, 13.2vw) }
   .easy-read .masthead .couple-names { font-size:min(39px, 9.6vw); white-space:nowrap }
-  .easy-read .day-grid .venue { font-size:min(48px, 13vw); white-space:nowrap }
   .easy-read .day-grid .venue-address { word-break:keep-all; overflow-wrap:anywhere }
-  .easy-read #survey-dialog .modal-header { max-height:35dvh; overflow-y:auto }
+  #survey-dialog .modal-header { max-height:35dvh; overflow-y:auto }
+}
+
+@media (max-width:600px) {
+  .day-grid {
+    --event-primary:min(40px, 9.8vw);
+    --event-label:min(30px, 7.5vw);
+    --event-detail:min(23px, 6.2vw);
+  }
+  .day-grid :is(.date, .date span, .venue) {
+    font-size:var(--event-primary);
+    white-space:nowrap;
+  }
+  .day-grid h3 { font-size:var(--event-label) }
+  .day-grid :is(.weekday, .event-times, .venue-address, .map-button) {
+    font-size:var(--event-detail);
+    line-height:1.65;
+  }
+  .hero .eyebrow { text-wrap:balance }
+  #survey-form .choices label:has(input[value="maybe"]) { font-size:min(30px, 7vw) }
 }
