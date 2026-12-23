@@ -266,9 +266,10 @@
     title.textContent = '您的出席回覆';
     dialog.querySelector('.modal-body').scrollTop = 0;
   }
-  const success = document.getElementById('survey-success');
+  const editReply = document.getElementById('edit-reply');
+  const confirmReply = document.getElementById('confirm-reply');
   const viewLatest = document.getElementById('view-latest');
-  const receipt = document.getElementById('receipt-note');
+  const receipt = review.querySelector('h3');
   const messagePlaceholder = fields.message.placeholder;
   let submitted = null;
   let checking = false;
@@ -287,10 +288,10 @@
   async function checkLatest() {
     if (checking || !submitted) return;
     checking = true;
-    viewLatest.disabled = true;
-    receipt.textContent = '正在確認最新回覆…';
+    viewLatest.hidden = true;
+    receipt.textContent = '已送出，正在確認最新回覆…';
     try {
-      for (let attempt = 0; attempt < 2; attempt++) {
+      for (let attempt = 0; attempt < 3; attempt++) {
         if (attempt) await new Promise(resolve => setTimeout(resolve, 1500));
         const guest = await window.surveyGreeting.refresh();
         if (!guest?.active) break;
@@ -298,16 +299,15 @@
         previousReply = guest.reply;
         submitted = null;
         restoreReply(previousReply);
-        success.hidden = true;
-        showReview();
-        if (dialog.open) title.focus({preventScroll:true});
+        receipt.textContent = '已核對最新回覆摘要 ♡';
+        editReply.hidden = false;
+        confirmReply.textContent = '確認無誤';
         return;
       }
       receipt.textContent = '尚未確認更新，請稍後再查看，暫時不用重填。';
-      viewLatest.textContent = '再次查看';
+      viewLatest.hidden = false;
     } finally {
       checking = false;
-      viewLatest.disabled = false;
     }
   }
   viewLatest.addEventListener('click', checkLatest);
@@ -351,7 +351,7 @@
     }
     if (r.hasMessage) {
       fields.message.placeholder = '留白保留上次留言，填寫新內容即可取代';
-      values.push(['給新人的話','已收到，內容保密']);
+      values.push(['給新人的話',submitted ? '已填寫，內容保密' : '已收到，內容保密']);
     }
     const list = review.querySelector('dl');
     for (const [label,value] of values) {
@@ -530,25 +530,33 @@
       // An opaque response cannot confirm Google has stored the submission.
       title.textContent = originalTitle;
       if (replyId) {
-        submitted = { ...record, hasMessage: Boolean(record.message) };
-        delete submitted.postalAddress;
-        delete submitted.message;
-        viewLatest.hidden = false;
-        viewLatest.textContent = '查看最新回覆';
-        entry.textContent = '查看最新回覆 ♡';
-        dialog.querySelector('.modal-body').scrollTop = 0;
+        // Render a masked snapshot while the spreadsheet trigger catches up.
+        const split = previousReply && previousReply.out !== previousReply.back &&
+          record.busCount === Math.max(previousReply.out, previousReply.back);
+        const { postalAddress, message, ...summary } = record;
+        submitted = {
+          ...summary,
+          out: split ? previousReply.out : record.busCount,
+          back: split ? previousReply.back : record.busCount,
+          maskedAddress: record.invitationFormat === 'paper'
+            ? (keepAddress.checked ? previousReply?.maskedAddress : '••••••') : '',
+          hasMessage: Boolean(message || previousReply?.hasMessage)
+        };
+        restoreReply(submitted);
+        editReply.hidden = true;
+        confirmReply.textContent = '關閉';
+        showReview();
+        if (dialog.open) title.focus({preventScroll:true});
+        checkLatest();
+        return;
       }
       form.hidden=true;document.getElementById('survey-success').hidden=false;
       document.getElementById('success-title').textContent='回覆已送出';
-      document.getElementById('receipt-note').textContent=replyId?'可直接查看最新回覆，不用重新開啟邀請函。':'人數或安排有變動\n請直接 LINE 告訴我們';
-      document.getElementById('receipt-note').hidden=!replyId && record.attendance==='maybe';
+      document.getElementById('receipt-note').textContent='人數或安排有變動\n請直接 LINE 告訴我們';
+      document.getElementById('receipt-note').hidden=record.attendance==='maybe';
       document.getElementById('response-summary').textContent={yes:"太棒了！婚禮見！ 🥳",maybe:"好的\n猶豫好再跟我們說",no:"那就另約啦 ☺️"}[record.attendance];
       document.getElementById('invitation-confirmation').textContent={digital:'已預定『電子喜帖』',paper:'已預訂『電子＋紙本喜帖』',both:'已預訂『兩種喜帖』'}[record.invitationFormat] || '';
       document.getElementById('invitation-confirmation').hidden=!record.invitationFormat;
-      if (replyId && record.attendance === 'yes') {
-        document.getElementById('response-summary').textContent =
-          '本次填寫 '+record.guestCount+' 位出席\n葷食 '+record.meatCount+' 位、素食 '+record.vegetarianCount+' 位';
-      }
       document.getElementById('success-title').focus({preventScroll:true});
     }catch{status.textContent='尚未確認送出，請稍後重試，填寫內容已保留。';status.focus();}
     finally{clearTimeout(timer);pending=false;submit.disabled=false;submit.textContent='送出意願 ♡';}
