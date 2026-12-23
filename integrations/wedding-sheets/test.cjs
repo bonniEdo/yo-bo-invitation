@@ -24,7 +24,7 @@ function test(require,html){
  global.SpreadsheetApp={openById:()=>book,flush(){}};
  global.LockService={getScriptLock:()=>({waitLock(){},releaseLock(){}})};
  weddingBuild_(book);
- assert.equal(guest[7],'出席');assert.equal(guest[6],'https://bonniedo.github.io/yo-bo-invitation/survey-preview/#invite='+uid);
+ assert.equal(guest[7],'出席');assert.equal(guest[6],'https://bonniedo.github.io/yo-bo-invitation/survey-preview/?share=snowman#invite='+uid);
  assert.deepEqual(greeting(),{active:true,display:guest[1]||guest[0],note:guest[2]||''});
  assert.deepEqual(sheets[3][1].slice(2,4),[1,1]);assert.equal(sheets[3][2][4],'待確認');
  const d={token:uid,state:'出席',count:'3',veg:'1',out:'2',back:'1',chairs:'1',dishes:'2',format:'電子＋紙本',address:'測試地址',note:'=1+2'};
