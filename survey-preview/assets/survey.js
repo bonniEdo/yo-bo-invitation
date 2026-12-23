@@ -89,7 +89,7 @@
         if (pop) await pop.finished.catch(() => {});
         else await delay(1050);
       }
-      if (replyId) await delay(3000);
+      if (replyId) await delay(2000);
     }
     clearTimeout(window.introGuard);
     root.classList.remove('opening');
