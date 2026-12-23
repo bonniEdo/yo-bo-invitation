@@ -141,7 +141,7 @@ function weddingBuild_(book){
  });
  weddingRows_(tabs[1],6).forEach((r,i)=>{if(r[0]&&r[1])records.push(weddingParse_(r,'專屬 '+(i+2),r[5]));});
  const rows=weddingLatest_(records),yes=rows.filter(r=>r[2]==='出席');
- const states=new Map(rows.filter(r=>r[14]).map(r=>[r[14],r[2]]));
+ const states=new Map(rows.filter(r=>r[14]).map(r=>[r[14],r[2]==='未定'?'還在考慮':r[2]]));
  if(guests.length)tabs[0].getRange(2,6,guests.length,3).setValues(guests.map(g=>[g[5],g[0]&&!g[9]?url+g[5]:'',g[0]?states.get(g[5])||'未回覆':'']));
  weddingWrite_(tabs[2],rows,17);
  weddingWrite_(tabs[3],yes.filter(r=>r[9]||r[10]||r[8]==='待確認').map(r=>[r[1],r[3],r[9],r[10],r[8],r[15],r[16]]),7);
