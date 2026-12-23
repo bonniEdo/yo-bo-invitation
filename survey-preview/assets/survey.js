@@ -290,7 +290,7 @@
     if (!snapshot || checking === snapshot) return;
     checking = snapshot;
     viewLatest.hidden = true;
-    receipt.textContent = '已送出，正在確認最新回覆…';
+    receipt.textContent = '💌 回信飛出去啦！核對中…';
     try {
       for (let attempt = 0; attempt < 3; attempt++) {
         if (attempt) await new Promise(resolve => setTimeout(resolve, 1500));
@@ -303,11 +303,11 @@
         submitted = null;
         // A late response must not replace changes already being typed.
         if (form.hidden) restoreReply(previousReply);
-        receipt.textContent = '已核對最新回覆摘要 ♡';
+        receipt.textContent = '叮咚！回覆核對好囉 ♡';
         confirmReply.textContent = '確認無誤';
         return;
       }
-      receipt.textContent = '尚未確認更新，請稍後再查看，暫時不用重填。';
+      receipt.textContent = '還沒確認，稍後再查喔！';
       viewLatest.hidden = false;
     } finally {
       if (checking === snapshot) checking = null;
@@ -529,7 +529,7 @@
       body=params;
     }catch{status.textContent='目前無法送出，請直接聯絡鑫佑或宛瑩。';return;}
     if(!navigator.onLine){status.textContent='目前沒有網路，請連線後再試一次。';return;}
-    pending=true;submit.disabled=true;submit.textContent='正在送出…';status.textContent='';
+    pending=true;submit.disabled=true;submit.textContent='送信中，先別關喔！';status.textContent='';
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
     try{
       await fetch(url.href.replace('/viewform','/formResponse'),{method:'POST',mode:'no-cors',body,signal:controller.signal});
@@ -561,11 +561,11 @@
       document.getElementById('success-title').textContent='回覆已送出';
       document.getElementById('receipt-note').textContent='人數或安排有變動\n請直接 LINE 告訴我們';
       document.getElementById('receipt-note').hidden=record.attendance==='maybe';
-      document.getElementById('response-summary').textContent={yes:"太棒了！婚禮見！ 🥳",maybe:"好的\n猶豫好再跟我們說",no:"那就另約啦 ☺️"}[record.attendance];
+      document.getElementById('response-summary').textContent={yes:"太棒了！婚禮見！ 🥳",maybe:"想好再敲我們 ♡",no:"那就另約啦 ☺️"}[record.attendance];
       document.getElementById('invitation-confirmation').textContent={digital:'已預定『電子喜帖』',paper:'已預訂『電子＋紙本喜帖』',both:'已預訂『兩種喜帖』'}[record.invitationFormat] || '';
       document.getElementById('invitation-confirmation').hidden=!record.invitationFormat;
       document.getElementById('success-title').focus({preventScroll:true});
-    }catch{status.textContent='尚未確認送出，請稍後重試，填寫內容已保留。';status.focus();}
+    }catch{status.textContent='還沒確認送達，內容有留著喔！';status.focus();}
     finally{clearTimeout(timer);pending=false;submit.disabled=false;submit.textContent='送出意願 ♡';}
   });
 })();
