@@ -6,6 +6,11 @@ function test(require,html){
  const assert=require('node:assert/strict');
  const uid='12345678-1234-4234-9234-123456789abc';
  const guest=['測試','朋友','你好',3,true,uid,'','','2',false];
+ for(const n of [5,6,12]){
+   const parsed=weddingParse_([new Date(),'測試','肯定去的辣','5 位以上',
+     '【出席人數】'+n+' 位\n【葷素人數】'+(n-1)+' 葷、1 素'],'原始 2',uid);
+   assert.deepEqual(parsed.slice(3,6),[n,n-1,1]);
+ }
  const raw=[['時間','姓名','狀態','人數','留言'],[new Date(1),'測試','肯定去的辣','2 位','舊留言\n【基隆遊覽車】需要搭乘，1 位'],[new Date(2),'匿名','肯定去的辣','1 位','舊版']];
  const sheets=W_COLS.map(head=>[head]);sheets[0].push(guest);
  function sheet(data,id){return {
