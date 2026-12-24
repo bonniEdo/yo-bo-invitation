@@ -528,6 +528,17 @@
   document.getElementById('survey-close').addEventListener('click', close);
   document.getElementById('survey-done').addEventListener('click', close);
   dialog.addEventListener('click', event => { if (event.target === dialog) { const r=dialog.getBoundingClientRect(); if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom) close(); } });
+  const veg = fields.vegetarianCount;
+  const steppers = [count, veg].map(input => {
+    const [minus, plus] = input.parentElement.querySelectorAll('button');
+    function step(delta) {
+      input.stepUp(delta);
+      input.dispatchEvent(new Event('input', {bubbles:true}));
+    }
+    minus.addEventListener('click', () => step(-1));
+    plus.addEventListener('click', () => step(1));
+    return {input, minus, plus};
+  });
   function sync() {
     const data = new FormData(form);
     const confirmed = data.get('attendance') === 'yes';
@@ -551,14 +562,20 @@
     const childNeeded = confirmed && document.getElementById('needs-child-items').checked;
     document.getElementById('child-counts').hidden = !childNeeded;
     for (const id of ['highchair-count','tableware-count']) document.getElementById(id).disabled = !childNeeded;
-    const veg = document.getElementById('vegetarian-count');
-    veg.max = count.value || '0';
-    const validMeals = confirmed && count.value && veg.value !== '' && Number.isSafeInteger(Number(veg.value)) && Number(veg.value) >= 0 && Number(veg.value) <= Number(count.value);
+    const guests = count.valueAsNumber;
+    const validGuests = Number.isSafeInteger(guests) && guests >= 1;
+    veg.max = validGuests ? String(guests) : '0';
+    if (veg.valueAsNumber > Number(veg.max)) veg.value = veg.max;
+    for (const {input, minus, plus} of steppers) {
+      const value = input.valueAsNumber || 0;
+      minus.disabled = !confirmed || value <= Number(input.min);
+      plus.disabled = !confirmed || value >= Number(input.max || Number.MAX_SAFE_INTEGER);
+    }
+    const validMeals = confirmed && validGuests && veg.validity.valid;
     document.getElementById('meal-summary').textContent = validMeals ? `葷食 ${Number(count.value)-Number(veg.value)} 位・素食 ${Number(veg.value)} 位` : '';
     const takingBus = confirmed && form.querySelector('[name=bus]:checked')?.value === 'yes';
     document.getElementById('bus-count-field').hidden = !takingBus; busCount.disabled = !takingBus;
-    const guests = Number(count.value);
-    if (Number.isSafeInteger(guests) && guests >= 1) {
+    if (validGuests) {
       busCount.max = String(guests);
       if (Number(busCount.value) > guests) busCount.value = String(guests);
     } else busCount.removeAttribute('max');
