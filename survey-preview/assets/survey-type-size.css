@@ -183,6 +183,7 @@ legend>span,.field>label>span{display:inline-block;white-space:nowrap}
 .masthead .wordmark,.masthead .wordmark small{color:#a66d49}
 
 #survey-form .blessing { display:inline-block; white-space:nowrap }
+@media (max-width:600px) { #survey-form .blessing { display:block; text-align:left } }
 #survey-form .choices label:has(input[name="attendance"][value="no"]){grid-column:1 / -1;font-size:calc(clamp(20px,7vw,30px) - 2px + var(--hand-extra));letter-spacing:0;white-space:normal;text-wrap:balance}
 
 #survey-form .invitation-choices{grid-template-columns:1fr}
