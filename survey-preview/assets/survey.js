@@ -12,7 +12,7 @@
     const guest = await request;
     excluded = guest?.active === false;
     locked = guest?.locked === true;
-    if (guest?.active !== true || !guest.display) return;
+    if (guest?.active !== true) return;
     document.documentElement.classList.toggle('easy-read', guest.easyRead === true);
     replyId = invite;
     rawReceipt = guest.rawReceipt === true;
@@ -24,17 +24,14 @@
     });
     const heading = document.querySelector('.hero .eyebrow');
     heading.style.cssText = 'white-space:normal;overflow-wrap:anywhere';
-    cardName = guest.display.trim();
+    cardName = (guest.display || '').trim() || previousReply?.guestName?.trim() || '';
     const name = cardName.replace(/^親愛的\s*/, '').replace(/^『(.*)』$/u, '$1').trim();
     if (name) {
       const input = fields.guestName;
-      input.defaultValue = name;
-      input.required = false;
-      input.placeholder = name;
-      input.labels[0].querySelector('.required-choice')?.remove();
-    }
-    if (name) replyPrefix = `『${name}』`;
-    if (name) {
+      input.type = 'hidden';
+      input.value = name;
+      input.closest('.field').hidden = true;
+      replyPrefix = `『${name}』`;
       const guestName = document.createElement("span");
       guestName.className = "guest-name";
       guestName.textContent = name;
@@ -426,7 +423,6 @@
     document.getElementById('bus-history')?.remove();
     fields.message.placeholder = messagePlaceholder;
     const values = [['出席意願', {yes:'確定出席',no:'無法出席',maybe:'還在考慮'}[r.attendance] || '待確認']];
-    fields.guestName.value = r.guestName;
     fields.attendance.value = r.attendance;
     if (r.attendance === 'yes') {
       const busSeats = Math.max(r.out, r.back);
@@ -436,7 +432,7 @@
           r.out === r.back ? '來回 '+busSeats+' 位' : '去程 '+r.out+' 位、回程 '+r.back+' 位']);
       values.push(['喜帖形式',r.invitationFormat ? ({paper:'電子＋紙本',both:'電子＋紙本',digital:'電子喜帖'}[r.invitationFormat] || '待確認') : '預設電子喜帖']);
       if (r.highchairCount || r.tablewareCount) values.push(['兒童用品','嬰兒椅 '+r.highchairCount+' 張、餐具 '+r.tablewareCount+' 份']);
-      count.value = r.guestCount || '';
+      count.value = r.guestCount || count.defaultValue;
       fields.vegetarianCount.value = r.vegetarianCount ?? '';
       fields.highchairCount.value = r.highchairCount || 0;
       fields.tablewareCount.value = r.tablewareCount || 0;
@@ -529,7 +525,7 @@
   document.getElementById('survey-done').addEventListener('click', close);
   dialog.addEventListener('click', event => { if (event.target === dialog) { const r=dialog.getBoundingClientRect(); if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom) close(); } });
   const veg = fields.vegetarianCount;
-  const steppers = [count, veg].map(input => {
+  const steppers = [...form.querySelectorAll('.count-stepper input')].map(input => {
     const [minus, plus] = input.parentElement.querySelectorAll('button');
     function step(delta) {
       input.stepUp(delta);
@@ -566,11 +562,6 @@
     const validGuests = Number.isSafeInteger(guests) && guests >= 1;
     veg.max = validGuests ? String(guests) : '0';
     if (veg.valueAsNumber > Number(veg.max)) veg.value = veg.max;
-    for (const {input, minus, plus} of steppers) {
-      const value = input.valueAsNumber || 0;
-      minus.disabled = !confirmed || value <= Number(input.min);
-      plus.disabled = !confirmed || value >= Number(input.max || Number.MAX_SAFE_INTEGER);
-    }
     const validMeals = confirmed && validGuests && veg.validity.valid;
     document.getElementById('meal-summary').textContent = validMeals ? `葷食 ${Number(count.value)-Number(veg.value)} 位・素食 ${Number(veg.value)} 位` : '';
     const takingBus = confirmed && form.querySelector('[name=bus]:checked')?.value === 'yes';
@@ -579,6 +570,12 @@
       busCount.max = String(guests);
       if (Number(busCount.value) > guests) busCount.value = String(guests);
     } else busCount.removeAttribute('max');
+    for (const {input, minus, plus} of steppers) {
+      const disabled = input.matches(':disabled');
+      const value = input.valueAsNumber || 0;
+      minus.disabled = disabled || value <= Number(input.min);
+      plus.disabled = disabled || value >= Number(input.max || Number.MAX_SAFE_INTEGER);
+    }
   }
   form.addEventListener('change',sync); form.addEventListener('input',sync); sync();
   // Inline, accessible validation replaces the browser's unstyled popup.
@@ -599,7 +596,6 @@
     let first = null;
     const visited = new Set();
     [...form.elements].filter(control => control.willValidate).forEach(control => {
-      if (control.name === 'guestName' && control.defaultValue && !control.value.trim()) return;
       if (control.validity.valid && !(['guestName','postalAddress'].includes(control.name) && !control.value.trim())) return;
       if (visited.has(control.name)) return;
       visited.add(control.name);
@@ -634,8 +630,6 @@
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (pending || locked || excluded || (window.surveyGreeting && !replyId)) return;
-    const nameInput = form.elements.guestName;
-    if (!nameInput.value.trim() && nameInput.defaultValue) nameInput.value = nameInput.defaultValue;
     validationAttempted = true;
     if (!validateSurvey(true)) return;
     const data = new FormData(form);

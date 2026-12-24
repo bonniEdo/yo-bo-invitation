@@ -59,24 +59,33 @@
 
 .count-stepper {
   display:grid;
-  grid-template-columns:48px minmax(0,1fr) 48px;
+  grid-template-columns:52px minmax(0,1fr) 52px;
   align-items:center;
-  gap:10px;
+  border:1px solid #aaa68e;
+  border-radius:10px;
+  background:#fffdf5;
 }
-.count-stepper input { min-width:0; text-align:center; appearance:textfield }
+#survey-form .count-stepper input {
+  min-width:0;
+  text-align:center;
+  appearance:textfield;
+  background:transparent;
+  border:0;
+  padding:6px 0;
+}
 .count-stepper input::-webkit-inner-spin-button,
 .count-stepper input::-webkit-outer-spin-button { appearance:none; margin:0 }
 .count-stepper button {
   height:48px;
   padding:0;
-  border:1px solid #aaa68e;
-  border-radius:50%;
-  background:var(--yellow);
+  border:0;
+  border-radius:8px;
+  background:transparent;
   color:var(--ink);
   font:26px/1 sans-serif;
   cursor:pointer;
   touch-action:manipulation;
   user-select:none;
 }
-.count-stepper button:disabled { background:transparent; opacity:.45; cursor:default }
+.count-stepper button:disabled { opacity:.35; cursor:default }
 .count-stepper button:enabled:active { background:#dfd184 }
