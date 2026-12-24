@@ -447,10 +447,6 @@ legend>span,.field>label>span{display:inline-block;white-space:nowrap}
 #survey-form .invitation-choices input { margin:calc(.75em - 9px) 0 0; font-size:inherit }
 @media(max-width:600px) {
   #survey-form .invitation-choices .invitation-style { display:block; margin-left:-.5em }
-  #survey-form .field > label[for="message"] {
-    font-size:min(calc(35px + var(--hand-extra)), 7.4vw);
-    letter-spacing:0;
-  }
 }
 
 #survey-form :is(#child-field, #bus-field) .choices label {
@@ -462,4 +458,12 @@ legend>span,.field>label>span{display:inline-block;white-space:nowrap}
   font-size:min(calc(28px + var(--hand-extra)), 6.5vw);
   font-size:clamp(16px, calc((100cqi - 42px) / 10), calc(28px + var(--hand-extra)));
   letter-spacing:0;
+}
+
+#survey-form .field:has(> #message) { container-type:inline-size }
+#survey-form .field > label[for="message"] {
+  font-size:min(calc(35px + var(--hand-extra)), 7.2vw);
+  font-size:min(calc(35px + var(--hand-extra)), 8.6cqi);
+  letter-spacing:0;
+  white-space:nowrap;
 }
