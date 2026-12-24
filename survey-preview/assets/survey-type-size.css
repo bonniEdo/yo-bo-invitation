@@ -397,8 +397,8 @@ legend>span,.field>label>span{display:inline-block;white-space:nowrap}
   color:#905537;
   cursor:pointer;
 }
-.calendar-picker { margin-top:6px }
-@media(max-width:600px){ .calendar-picker { margin-inline:auto } }
+.day-grid .weekday { display:flex; align-items:center; gap:6px }
+@media(max-width:600px){ .day-grid .weekday { justify-content:center } }
 #calendar-options {
   position:fixed;
   inset:0;
