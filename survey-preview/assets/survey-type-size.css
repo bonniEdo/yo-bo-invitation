@@ -182,8 +182,8 @@ legend>span,.field>label>span{display:inline-block;white-space:nowrap}
 
 .masthead .wordmark,.masthead .wordmark small{color:#a66d49}
 
-/* Keep the longer attendance option readable on one line. */
-#survey-form .choices label:has(input[name="attendance"][value="no"]){grid-column:1 / -1;font-size:calc(clamp(20px,7vw,30px) - 2px + var(--hand-extra));letter-spacing:0;white-space:nowrap}
+#survey-form .blessing { display:inline-block; white-space:nowrap }
+#survey-form .choices label:has(input[name="attendance"][value="no"]){grid-column:1 / -1;font-size:calc(clamp(20px,7vw,30px) - 2px + var(--hand-extra));letter-spacing:0;white-space:normal;text-wrap:balance}
 
 #survey-form .invitation-choices{grid-template-columns:1fr}
 @media(max-width:600px){#survey-form .invitation-choices{grid-template-columns:1fr}}
@@ -208,6 +208,7 @@ legend>span,.field>label>span{display:inline-block;white-space:nowrap}
 #survey-form legend,#survey-form .field>label,#survey-form .choices label{color:#a66d49}
 
 .early-rsvp{text-align:center;margin:22px 0 30px}
+.early-rsvp .friend-note { margin:0 0 18px; color:#78533b; font-size:calc(clamp(16px,4.6vw,23px) + var(--hand-extra)); line-height:1.8; letter-spacing:0; text-wrap:balance }
 #survey-form .choices:has(input[type=checkbox]){grid-template-columns:1fr}
 #survey-form input[type=checkbox]{appearance:auto;display:inline-block;width:20px;height:20px;min-height:0;padding:0;flex:0 0 20px;accent-color:#a66d49}
 #survey-form .invitation-note,#survey-form #meal-summary{font-size:calc(22px + var(--hand-extra));color:#a66d49}
