@@ -557,11 +557,15 @@
     }
     const childNeeded = confirmed && document.getElementById('needs-child-items').checked;
     document.getElementById('child-counts').hidden = !childNeeded;
-    for (const id of ['highchair-count','tableware-count']) document.getElementById(id).disabled = !childNeeded;
+    const childCounts = [fields.highchairCount, fields.tablewareCount];
+    for (const input of childCounts) input.disabled = !childNeeded;
     const guests = count.valueAsNumber;
     const validGuests = Number.isSafeInteger(guests) && guests >= 1;
-    veg.max = validGuests ? String(guests) : '0';
-    if (veg.valueAsNumber > Number(veg.max)) veg.value = veg.max;
+    const limit = validGuests ? guests : 0;
+    for (const input of [veg, ...childCounts]) {
+      input.max = String(limit);
+      if (input.valueAsNumber > limit) input.value = input.max;
+    }
     const validMeals = confirmed && validGuests && veg.validity.valid;
     document.getElementById('meal-summary').textContent = validMeals ? `葷食 ${Number(count.value)-Number(veg.value)} 位・素食 ${Number(veg.value)} 位` : '';
     const takingBus = confirmed && form.querySelector('[name=bus]:checked')?.value === 'yes';
@@ -606,7 +610,7 @@
         : control.name === 'invitationFormat' ? '請選擇您想收到的喜帖形式。'
         : control.name === 'bus' ? '請選擇是否搭乘遊覽車。'
         : ['meatCount','vegetarianCount'].includes(control.name) ? (control.validity.customError ? '請確認素食人數。' : `請填寫 0 至 ${count.value || 0} 位素食人數。`)
-        : ['highchairCount','tablewareCount'].includes(control.name) ? '請填寫 0 或以上的整數數量。'
+        : ['highchairCount','tablewareCount'].includes(control.name) ? `請填寫 0 至 ${control.max} 的整數。`
         : control.name === 'busCount' ? `請填寫 1 至 ${count.value} 位搭車人數。`
         : '請填寫至少 1 位的整數人數。';
       const id = 'error-' + control.name;
