@@ -562,18 +562,15 @@
     const guests = count.valueAsNumber;
     const validGuests = Number.isSafeInteger(guests) && guests >= 1;
     const limit = validGuests ? guests : 0;
-    for (const input of [veg, ...childCounts]) {
-      input.max = String(limit);
-      if (input.valueAsNumber > limit) input.value = input.max;
+    for (const input of [veg, ...childCounts, busCount]) {
+      input.max = String(Math.max(Number(input.min), limit));
+      if (validGuests && input.validity.rangeOverflow) input.value = input.max;
     }
+    if (busCount.validity.rangeUnderflow) busCount.value = busCount.min;
     const validMeals = confirmed && validGuests && veg.validity.valid;
     document.getElementById('meal-summary').textContent = validMeals ? `葷食 ${Number(count.value)-Number(veg.value)} 位・素食 ${Number(veg.value)} 位` : '';
     const takingBus = confirmed && form.querySelector('[name=bus]:checked')?.value === 'yes';
     document.getElementById('bus-count-field').hidden = !takingBus; busCount.disabled = !takingBus;
-    if (validGuests) {
-      busCount.max = String(guests);
-      if (Number(busCount.value) > guests) busCount.value = String(guests);
-    } else busCount.removeAttribute('max');
     for (const {input, minus, plus} of steppers) {
       const disabled = input.matches(':disabled');
       const value = input.valueAsNumber || 0;
