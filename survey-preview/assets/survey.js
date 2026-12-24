@@ -50,10 +50,12 @@
   }
   function writeCard(name) {
     const text = document.getElementById('card-name');
-    const chars = Array.from(name.trim());
+    const segmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter() : null;
+    const splitName = value => segmenter ? Array.from(segmenter.segment(value), part => part.segment) : Array.from(value);
+    const chars = splitName(name.trim());
     if (!chars.length) return;
     // Wrap the lines inside the stitched border, using the loaded typeface.
-    for (let size = 26; size >= 12; size--) {
+    for (let size = 28; size >= 12; size--) {
       text.style.fontSize = size + 'px';
       const count = Math.floor(58 / (size * 1.15));
       const lines = [];
@@ -66,7 +68,19 @@
           if (lines.length >= count) break;
         } else line += char;
       }
-      if (lines.length >= count) continue;
+      if (lines.length >= count) {
+        if (size > 12) continue;
+        // Keep a readable preview for very long names. The invitation shows the full name.
+        line = lines.pop();
+        const preview = splitName(line);
+        text.textContent = line + "…";
+        while (line && text.getComputedTextLength() > 126) {
+          preview.pop();
+          line = preview.join("");
+          text.textContent = line + "…";
+        }
+        line += "…";
+      }
       lines.push(line);
       text.replaceChildren();
       lines.forEach((value, i) => {
@@ -76,11 +90,12 @@
         span.textContent = value;
         text.append(span);
       });
+      // Center the font’s measured bounds below the stitching and above the heart.
+      const bounds = text.getBBox();
+      text.setAttribute('transform', 'translate(0 ' + (144 - bounds.y - bounds.height / 2) + ')');
       document.querySelector('.card-art').setAttribute('transform','translate(140 198) scale(.42) translate(-140 -142)');
       return;
     }
-    // Exceptionally long greetings remain fully visible in the survey.
-    text.replaceChildren();
   }
 
   async function openLetter() {
