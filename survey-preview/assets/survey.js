@@ -1,6 +1,10 @@
 (() => {
   'use strict';
-  if (/Line\//i.test(navigator.userAgent)) document.querySelector('.calendar-links p').hidden = false;
+  const calendar = document.getElementById('calendar-options');
+  document.querySelector('.calendar-picker').addEventListener('click', () => calendar.showModal());
+  calendar.addEventListener('click', event => {
+    if (event.target === calendar || event.target.closest('a,button')) calendar.close();
+  });
   let locked = false, excluded = false;
   const closedText = '💌 出席回覆已截止，如需調整，請直接聯絡我們唷！';
   const inactiveText = '這份邀請連結已停用，請直接聯絡我們唷！';
@@ -696,11 +700,37 @@
 })();
 
 const photoSwitch = document.querySelector('.photo-switch');
-photoSwitch.addEventListener('click', () => {
+let gesture = null;
+let suppressClick = false;
+photoSwitch.addEventListener('dragstart', event => event.preventDefault());
+photoSwitch.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0) {
+    gesture = null;
+    return;
+  }
+  suppressClick = false;
+  gesture = event;
+  if (event.pointerType === 'mouse') photoSwitch.setPointerCapture(event.pointerId);
+});
+photoSwitch.addEventListener('pointercancel', () => { gesture = null; });
+photoSwitch.addEventListener('pointerup', event => {
+  if (gesture?.pointerId !== event.pointerId) return;
+  const dx = Math.abs(event.clientX - gesture.clientX);
+  const dy = Math.abs(event.clientY - gesture.clientY);
+  gesture = null;
+  // Ignore synthetic clicks after touch or drag, but keep keyboard activation.
+  const tap = Math.max(dx, dy) <= 12;
+  suppressClick = !tap || event.pointerType === "touch";
+  if ((tap && event.pointerType === "touch") || (dx >= 36 && dx > dy * 1.4)) switchPhoto();
+});
+photoSwitch.addEventListener('click', event => {
+  if (!suppressClick || event.detail === 0) switchPhoto();
+});
+function switchPhoto() {
   photoSwitch.classList.add('has-switched');
   const [proposal, snow] = photoSwitch.querySelectorAll('picture');
   proposal.hidden = !proposal.hidden;
   snow.hidden = !proposal.hidden;
   photoSwitch.querySelector('span').textContent = proposal.hidden ? '02 / 02 ↻' : '01 / 02 ↻';
   photoSwitch.setAttribute('aria-label', proposal.hidden ? '切換至求婚合照' : '切換至雪人合照');
-});
+}
