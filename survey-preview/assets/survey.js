@@ -26,6 +26,7 @@
     heading.style.cssText = 'white-space:normal;overflow-wrap:anywhere';
     cardName = guest.display.trim();
     const name = cardName.replace(/^親愛的\s*/, '').replace(/^『(.*)』$/u, '$1').trim();
+    if (name && !previousReply) fields.guestName.value = name;
     if (name) replyPrefix = `『${name}』`;
     if (name) {
       const guestName = document.createElement("span");
