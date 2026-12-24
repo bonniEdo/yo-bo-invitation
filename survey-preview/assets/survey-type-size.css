@@ -431,3 +431,24 @@ legend>span,.field>label>span{display:inline-block;white-space:nowrap}
   letter-spacing:0;
   line-height:1.6;
 }
+
+#survey-form #invitation-format-field .invitation-style {
+  font-size:min(18px, 4.6vw);
+  color:var(--muted);
+}
+#survey-form .invitation-note { line-height:1.55; margin:0 0 12px }
+#survey-form .invitation-note .invitation-blue,
+#survey-form .invitation-choices label {
+  font-size:min(calc(26px + var(--hand-extra)), 6.5vw);
+  line-height:1.5;
+  letter-spacing:0;
+}
+#survey-form .invitation-choices label { align-items:flex-start }
+#survey-form .invitation-choices input { margin:calc(.75em - 9px) 0 0; font-size:inherit }
+@media(max-width:600px) {
+  #survey-form .invitation-choices .invitation-style { display:block; margin-left:-.5em }
+  #survey-form .field > label[for="message"] {
+    font-size:min(calc(35px + var(--hand-extra)), 7.4vw);
+    letter-spacing:0;
+  }
+}
