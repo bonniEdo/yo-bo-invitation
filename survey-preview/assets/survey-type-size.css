@@ -198,7 +198,7 @@ legend>span,.field>label>span{display:inline-block;white-space:nowrap}
 
 .day-strip{border-bottom:0}
 
-#survey-form .bus-location{font-size:calc(clamp(18px,5.5vw,26px) - 2px + var(--hand-extra));white-space:nowrap;letter-spacing:0}
+#survey-form .bus-location{font-size:calc(clamp(18px,5.5vw,26px) - 2px + var(--hand-extra));white-space:normal;text-wrap:balance;margin:0 0 16px;letter-spacing:0}
 
 .button.map-button{font-size:calc(31px + var(--hand-extra));padding:10px 20px;min-height:50px;gap:14px}
 @media(max-width:600px){.button.map-button{padding:10px 14px;gap:10px}}
