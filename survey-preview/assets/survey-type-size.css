@@ -209,6 +209,7 @@ legend>span,.field>label>span{display:inline-block;white-space:nowrap}
 
 .early-rsvp{text-align:center;margin:22px 0 30px}
 .early-rsvp .friend-note { margin:0 0 18px; color:#78533b; font-size:calc(clamp(16px,4.6vw,23px) + var(--hand-extra)); line-height:1.8; letter-spacing:0; text-wrap:balance }
+.easy-read .early-rsvp .friend-note { display:none }
 #survey-form .choices:has(input[type=checkbox]){grid-template-columns:1fr}
 #survey-form input[type=checkbox]{appearance:auto;display:inline-block;width:20px;height:20px;min-height:0;padding:0;flex:0 0 20px;accent-color:#a66d49}
 #survey-form .invitation-note,#survey-form #meal-summary{font-size:calc(22px + var(--hand-extra));color:#a66d49}
