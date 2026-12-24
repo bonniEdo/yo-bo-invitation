@@ -385,7 +385,7 @@ legend>span,.field>label>span{display:inline-block;white-space:nowrap}
   }
 }
 
-.calendar-picker, .calendar-links > * {
+.calendar-picker {
   display:grid;
   place-items:center;
   width:46px;
@@ -399,21 +399,6 @@ legend>span,.field>label>span{display:inline-block;white-space:nowrap}
 }
 .day-grid .weekday { display:flex; align-items:center; gap:6px }
 @media(max-width:600px){ .day-grid .weekday { justify-content:center } }
-#calendar-options {
-  position:fixed;
-  inset:0;
-  margin:auto;
-  width:fit-content;
-  padding:12px 16px;
-  border:1px solid #c9a27a;
-  border-radius:42px;
-  background:var(--paper);
-}
-#calendar-options::backdrop { background:#24231855 }
-.calendar-links { display:flex; align-items:center; gap:12px }
-.calendar-links svg { width:29px; height:29px }
-.calendar-links button { border-left:1px solid var(--line); border-radius:0 }
-.calendar-links button svg { width:22px; height:22px }
-.calendar-picker:hover, .calendar-links a:hover { background:#faebd5 }
+.calendar-picker:hover { background:#faebd5 }
 .photo-switch { touch-action:pan-y pinch-zoom; user-select:none; -webkit-user-select:none }
 .photo-switch img { -webkit-user-drag:none }

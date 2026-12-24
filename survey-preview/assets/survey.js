@@ -1,10 +1,5 @@
 (() => {
   'use strict';
-  const calendar = document.getElementById('calendar-options');
-  document.querySelector('.calendar-picker').addEventListener('click', () => calendar.showModal());
-  calendar.addEventListener('click', event => {
-    if (event.target === calendar || event.target.closest('a,button')) calendar.close();
-  });
   let locked = false, excluded = false;
   const closedText = '💌 出席回覆已截止，如需調整，請直接聯絡我們唷！';
   const inactiveText = '這份邀請連結已停用，請直接聯絡我們唷！';
