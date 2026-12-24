@@ -93,7 +93,10 @@ function weddingSetup_(){
 }
 function weddingEdit_(e){
  const sheet=e.range.getSheet(),id=sheet.getSheetId();
- if(sheet.getName()==='回覆設定'||id===W_SOURCE||id===Number(PropertiesService.getScriptProperties().getProperty('wedding.tab.0')))weddingRefresh_();
+ const props=PropertiesService.getScriptProperties();
+ const hostIds=JSON.parse(props.getProperty(W_HOST_KEY)||'[]');
+ if(sheet.getName()==='回覆設定'||id===W_SOURCE||id===Number(props.getProperty('wedding.tab.0'))||hostIds.includes(id))
+   weddingLock_(()=>weddingBuild_(weddingBook_(),e.range));
 }
 function weddingRefresh_(){weddingLock_(()=>weddingBuild_(weddingBook_()));}
 
@@ -199,9 +202,11 @@ function weddingLatest_(records){
  rows.forEach(r=>{if(names.get(r[1])>1)r[16]=[r[16],'同名待核對'].filter(Boolean).join('、');});
  return rows;
 }
-function weddingBuild_(book){
+function weddingBuild_(book,edit){
  const tabs=W_NAMES.map((_,i)=>i===1?null:weddingSheet_(book,i));
- const guests=weddingRows_(tabs[0],13),ids=new Set(),excluded=new Set();
+ const hosts=weddingHostSheets_(book,tabs[0],tabs[5]);
+ const guests=weddingRows_(tabs[0],hosts?15:13),ids=new Set(),excluded=new Set();
+ const sources=hosts&&weddingMergeHosts_(tabs[0],hosts,guests,edit);
  const url='https://bonniedo.github.io/yo-bo-invitation/survey-preview/?share=proposal#invite=';
  guests.forEach(g=>{
    if(!g[0])return;
@@ -224,7 +229,13 @@ function weddingBuild_(book){
  });
  const rows=weddingLatest_(records),yes=rows.filter(r=>r[2]==='出席');
  const states=new Map(rows.filter(r=>r[14]).map(r=>[r[14],r[2]==='未定'?'還在考慮':r[2]]));
- if(guests.length)tabs[0].getRange(2,6,guests.length,3).setValues(guests.map(g=>[g[5],g[0]&&!g[12]?url+g[5]:'',g[0]&&g[12]?'已排除':g[0]?states.get(g[5])||'未回覆':'']));
+ const output=guests.map(g=>{
+   g[6]=g[0]&&!g[12]?url+g[5]:'';
+   g[7]=g[0]&&g[12]?'已排除':g[0]?states.get(g[5])||'未回覆':'';
+   return [g[5],g[6],g[7]];
+ });
+ if(output.length)tabs[0].getRange(2,6,output.length,3).setValues(output);
+ if(hosts)weddingPublishHosts_(tabs,hosts,sources,guests,rows);
  weddingWrite_(tabs[2],rows,17);
  weddingWrite_(tabs[3],yes.filter(r=>r[9]||r[10]||r[8]==='待確認').map(r=>[r[1],r[3],r[9],r[10],r[8],r[15],r[16]]),7);
  const paper=yes.filter(r=>r[11].includes('紙本'));
@@ -276,4 +287,201 @@ function doGet(e){
  }
  return json({active:true,locked,easyRead:guest[11]===true,rawReceipt:true,
    display:String(guest[1]||guest[0]),note:String(guest[2]||''),reply:weddingSummary_(book,guest[5])});
+}
+
+
+// Keep A:M and the public invitation endpoint compatible with existing deployments.
+const W_HOSTS=['Bonnie','Walker'];
+const W_HOST_HEAD=['姓名','顯示稱呼','邀請留言','易讀模式','邀請 ID','同名提醒','回覆狀態','專屬連結'];
+const W_MASTER_EXTRA=['邀請方','同名提醒'];
+const W_SPLIT_HEAD=['邀請方統計',...W_HOSTS,'未分配','合計'];
+const W_HOST_KEY='wedding.hostSheets';
+
+function weddingHostsSetup_(){
+ weddingLock_(()=>{
+   const props=PropertiesService.getScriptProperties();
+   const book=SpreadsheetApp.getActiveSpreadsheet();
+   if(book.getId()!==props.getProperty('wedding.book'))throw Error('請先完成回覆設定');
+   const master=weddingSheet_(book,0),stats=weddingSheet_(book,5);
+   const saved=props.getProperty(W_HOST_KEY);
+   const ids=saved?JSON.parse(saved):[];
+   const names=W_HOSTS.map(h=>h+' 賓客名單');
+   if(!saved){
+     if(!master.getRange('N:O').isBlank()||!stats.getRange('D1:H5').isBlank())
+       throw Error('請先移開總名單 N:O 或統計總表 D1:H5 的現有資料');
+     names.forEach(name=>{if(book.getSheetByName(name))throw Error('已有同名分頁，請先重新命名 '+name);});
+   }else weddingHostSheets_(book,master,stats);
+   function header(range,values){
+     range.setValues([values]).setBackground('#754434').setFontColor('#fffaf0').setFontWeight('bold');
+   }
+   W_HOSTS.forEach((host,i)=>{
+     const sheet=saved?book.getSheetById(ids[i]):book.insertSheet(names[i]);
+     ids[i]=sheet.getSheetId();
+     header(sheet.getRange('A1:H1'),W_HOST_HEAD);
+     sheet.setFrozenRows(1);
+     sheet.setColumnWidths(1,8,145);
+     sheet.setColumnWidth(3,280);
+     sheet.setColumnWidth(8,300);
+     sheet.setTabColor(i?'#3569a8':'#d06583');
+     sheet.getRange('D2:D').setDataValidation(SpreadsheetApp.newDataValidation().requireCheckbox().setAllowInvalid(false).build());
+     sheet.hideColumns(5);
+     sheet.getRange('F2:F').setFontColor('#bd205c');
+     sheet.getRange('H2:H').setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
+   });
+   header(master.getRange('N1:O1'),W_MASTER_EXTRA);
+   master.getRange('N2:N').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList([...W_HOSTS,'未分配'],true).setAllowInvalid(false).build());
+   master.getRange('O2:O').setFontColor('#bd205c');
+   header(stats.getRange('D1:H1'),W_SPLIT_HEAD);
+   stats.setColumnWidths(4,5,130);
+   props.setProperty(W_HOST_KEY,JSON.stringify(ids));
+   if(!ScriptApp.getProjectTriggers().some(t=>t.getHandlerFunction()==='weddingEdit_'))
+     ScriptApp.newTrigger('weddingEdit_').forSpreadsheet(book).onEdit().create();
+   weddingBuild_(book);
+ });
+}
+function weddingHostSheets_(book,master,stats){
+ const saved=PropertiesService.getScriptProperties().getProperty(W_HOST_KEY);
+ if(!saved)return null;
+ const check=(sheet,range,head)=>{
+   if(!sheet||sheet.getRange(range).getValues()[0].join('|')!==head.join('|'))
+     throw Error('分工名單或統計欄位已變動，請檢查 '+head.join('、'));
+ };
+ check(master,'N1:O1',W_MASTER_EXTRA);
+ check(stats,'D1:H1',W_SPLIT_HEAD);
+ return JSON.parse(saved).map(id=>{
+   const sh=book.getSheetById(id);
+   check(sh,'A1:H1',W_HOST_HEAD);
+   return sh;
+ });
+}
+function weddingCapacity_(sh,last){
+ const max=sh.getMaxRows();
+ if(last>max)sh.insertRowsAfter(max,last-max);
+}
+// The master owns IDs, host assignments and J/M. Never match guests by name.
+// Write only changed input rows; leave K's array formula and manual columns intact.
+function weddingMergeHosts_(master,sheets,guests,edit){
+ const index=new Map(),seen=new Set(),sources=sheets.map(sh=>weddingRows_(sh,8));
+ let last=0;
+ guests.forEach((g,i)=>{
+   if(g.some(v=>v!==''&&v!==false&&v!=null))last=i+1;
+   if(!g[5])return;
+   if(index.has(g[5]))throw Error('總名單邀請 ID 重複');
+   index.set(g[5],i);
+ });
+ for(const rows of sources)for(const r of rows){
+   if(!r[4])continue;
+   if(seen.has(r[4]))throw Error('分頁邀請 ID 重複，請只貼上 A:D');
+   seen.add(r[4]);
+ }
+ const masterEdit=edit&&edit.getSheet().getSheetId()===master.getSheetId();
+ const attached=new Set();
+ const additions=sources.map(()=>[]);
+ const needed=sources.reduce((n,rows)=>n+rows.filter(r=>r[0]&&!index.has(r[4])).length,0);
+ if(needed)weddingCapacity_(master,last+needed);
+ function writeSource(sh,n,g){
+   sh.getRange(n,1,1,5).setValues([[g[0],g[1],g[2],!!g[11],g[5]].map(weddingText_)]);
+ }
+ sources.forEach((rows,j)=>{
+   const sh=sheets[j],host=W_HOSTS[j];
+   rows.forEach((r,i)=>{
+     if(!r[4]&&!String(r[0]||'').trim())return;
+     if(!r[4]){
+       r[4]=Utilities.getUuid();
+       sh.getRange(i+2,5).setValue(r[4]);
+     }
+     let pos=index.get(r[4]);
+     if(pos===undefined){
+       if(!r[0])return;
+       pos=last++;
+
+       const g=Array(15).fill('');
+       g[5]=r[4];g[13]=host;
+       guests[pos]=g;
+       index.set(g[5],pos);
+       master.getRange(pos+2,6).setValue(g[5]);
+       master.getRange(pos+2,14).setValue(host);
+     }
+     const g=guests[pos];
+     if(!g[0]&&!r[0])return;
+     if(g[13]!==host){
+       // Moving a guest via N keeps their ID, reply and controls.
+       sh.getRange(i+2,1,1,8).clearContent();
+       rows[i]=[];
+       return;
+     }
+     attached.add(g[5]);
+     const manual=masterEdit&&pos+2>=edit.getRow()&&pos+2<=edit.getLastRow()&&
+       (edit.getColumn()<=3||(edit.getColumn()<=12&&edit.getLastColumn()>=12));
+     if(!r[0]||manual&&g[0]){
+       writeSource(sh,i+2,g);
+     }else{
+       if(r.slice(0,3).some((v,k)=>v!==g[k])){
+         master.getRange(pos+2,1,1,3).setValues([r.slice(0,3).map(weddingText_)]);
+         [g[0],g[1],g[2]]=r;
+       }
+       if(!!g[11]!==!!r[3]){
+         g[11]=!!r[3];
+         master.getRange(pos+2,12).setValue(g[11]);
+       }
+     }
+   });
+ });
+ guests.forEach((g,i)=>{
+   if(!g[0])return;
+   if(!g[5]){
+     g[5]=Utilities.getUuid();
+     master.getRange(i+2,6).setValue(g[5]);
+   }
+   const j=W_HOSTS.indexOf(g[13]);
+   if(j<0||attached.has(g[5]))return;
+   additions[j].push([g[0],g[1],g[2],!!g[11],g[5]]);
+ });
+ additions.forEach((batch,j)=>{
+   if(!batch.length)return;
+   const sh=sheets[j],rows=sources[j];
+   const start=Math.max(sh.getLastRow()+1,rows.length+2);
+   weddingCapacity_(sh,start+batch.length-1);
+   sh.getRange(start,1,batch.length,5).setValues(batch.map(r=>r.map(weddingText_)));
+   batch.forEach((r,i)=>{rows[start-2+i]=r;});
+ });
+ return sources;
+}
+
+function weddingHostReport_(guests,rows){
+ const buckets=[...W_HOSTS,'未分配'].map(()=>[0,0,0,0]);
+ const owners=new Map(),warnings=new Map(),names=new Map();
+ const replies=new Map(rows.filter(r=>r[14]).map(r=>[r[14],r]));
+ for(const g of guests){
+   if(!g[0]||g[12])continue;
+   const j=W_HOSTS.includes(g[13])?W_HOSTS.indexOf(g[13]):2;
+   owners.set(g[5],j);
+   const b=buckets[j];
+   b[0]++;
+   b[replies.has(g[5])?1:2]++;
+   const key=String(g[0]).normalize('NFKC').replace(/\s+/g,'').toLowerCase();
+   if(!names.has(key))names.set(key,[]);
+   names.get(key).push(g[5]);
+ }
+ for(const group of names.values())if(group.length>1)
+   for(const id of group)warnings.set(id,'⚠ 同名 '+group.length+' 組');
+ for(const r of rows)if(r[2]==='出席')buckets[owners.get(r[14])??2][3]+=Number(r[3])||0;
+ const table=['邀請組數','已回覆組數','未回覆組數','出席人數'].map((label,i)=>{
+   const counts=buckets.map(b=>b[i]);
+   return [label,...counts,counts.reduce((a,b)=>a+b,0)];
+ });
+ return {warnings,table};
+}
+function weddingPublishHosts_(tabs,sheets,sources,guests,rows){
+ const {warnings,table}=weddingHostReport_(guests,rows);
+ const byId=new Map(guests.map(g=>[g[5],g]));
+ if(guests.length)tabs[0].getRange(2,15,guests.length,1).setValues(guests.map(g=>[warnings.get(g[5])||'']));
+ sheets.forEach((sh,j)=>{
+   const data=Array.from(sources[j],r=>{
+     const g=r&&r[4]&&byId.get(r[4]);
+     return g?[warnings.get(g[5])||'',g[7],g[6]]:['','',''];
+   });
+   if(data.length)sh.getRange(2,6,data.length,3).setValues(data);
+ });
+ tabs[5].getRange('D2:H5').setValues(table);
 }

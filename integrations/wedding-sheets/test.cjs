@@ -28,7 +28,7 @@ function test(require){
  Date.now=()=>now;
  global.Utilities={formatDate:d=>d.toISOString().slice(0,10),parseDate:v=>new Date(v)};
  const book={getSpreadsheetTimeZone:()=>'UTC',getSheetByName:()=>sheet(settings,99),getSheetById:id=>sheet(id===W_SOURCE?raw:sheets[id-10],id)};
- global.PropertiesService={getScriptProperties:()=>({getProperty:k=>String(10+Number(k.split('.').pop()))})};
+ global.PropertiesService={getScriptProperties:()=>({getProperty:k=>k===W_HOST_KEY?null:String(10+Number(k.split('.').pop()))})};
  global.ContentService={MimeType:{JSON:'json'},createTextOutput:s=>({setMimeType:()=>JSON.parse(s)})};
  const greeting=()=>doGet({parameter:{view:'greeting',invite:uid}});
  global.SpreadsheetApp={openById:()=>book,flush(){}};
@@ -86,4 +86,72 @@ function test(require){
  assert.equal(greeting().reply.vegetarianCount,1);
  assert.equal(sheets[2].length,3);
  console.log('PASS: locks, exclusions, deadline, receipts, reactivation, totals and retained private fields');
+ // Simulate existing spreadsheet, including an ARRAYFORMULA result in K.
+ const master=sheets[0],statsSheet=sheets[5];
+ master[0]=[...W_COLS[0],...W_MASTER_EXTRA];
+ guest[13]='Bonnie';
+ const originalURL=guest[6];
+ const people=[[W_HOST_HEAD],[W_HOST_HEAD,[' 測 試 ','另一家','','', ''],['陳小華','','',true,'']]];
+ let serial=0;
+ Utilities.getUuid=()=> '12345678-1234-4234-9234-'+String(++serial).padStart(12,'0');
+ const original=book.getSheetById;
+ function enhanced(data,id){
+   const sh=sheet(data,id);
+   sh.getRange=(y,x,n=1,m=1)=>{
+     if(y==='N1:O1')return sh.getRange(1,14,1,2);
+     if(y==='A1:H1')return sh.getRange(1,1,1,8);
+     if(y==='D1:H1')return {getValues:()=>[W_SPLIT_HEAD]};
+     if(y==='D2:H5')return sh.getRange(2,4,4,5);
+     return {
+       getValues:()=>data.slice(y-1,y-1+n).map(r=>Array.from({length:m},(_,i)=>r[x-1+i]??'')),
+       setValue:v=>sh.getRange(y,x).setValues([[v]]),
+       setValues:arr=>arr.forEach((r,i)=>r.forEach((v,j)=>{data[y+i-1]??=[];data[y+i-1][x+j-1]=v;})),
+       clearContent:()=>sh.getRange(y,x,n,m).setValues(Array.from({length:n},()=>Array(m).fill('')))
+     };
+   };
+   return sh;
+ }
+ book.getSheetById=id=>id===10?enhanced(master,id):id===15?enhanced(statsSheet,id):
+   id===50||id===51?enhanced(people[id-50],id):original(id);
+ PropertiesService.getScriptProperties=()=>({getProperty:k=>k===W_HOST_KEY?'[50,51]':String(10+Number(k.split('.').pop()))});
+ const build=()=>weddingBuild_(book);
+ build();
+ assert.equal(people[0][1][4],uid);
+ assert.equal(people[0][1][7],originalURL);
+ assert.equal(guest[10],'private');
+ assert.equal(people[0][1][5],'⚠ 同名 2 組');
+ assert.equal(people[1][1][5],'⚠ 同名 2 組');
+ assert.equal(master[3][11],true);
+ assert.deepEqual(statsSheet[1].slice(4,8),[1,2,0,3]);
+ assert.deepEqual(statsSheet[2].slice(4,8),[1,0,0,1]);
+ assert.deepEqual(statsSheet[3].slice(4,8),[0,2,0,2]);
+ assert.deepEqual(statsSheet[4].slice(4,8),[2,0,1,3]);
+ const id2=master[2][5],url2=master[2][6];
+ people[1].push(people[1].splice(1,1)[0]);
+ people[1][2][1]='新稱呼';
+ build();
+ assert.equal(master.length,4);
+ assert.equal(master[2][1],'新稱呼');
+ assert.equal(master[2][5],id2);
+ assert.equal(people[1][2][7],url2);
+ master[2][12]=true;
+ build();
+ assert.equal(people[1][2][7],'');
+ assert.equal(guest[14],'');
+ assert.deepEqual(statsSheet[1].slice(4,8),[1,1,0,2]);
+ now+=60000; // All prior test submissions precede the individual lock.
+ guest[13]='Walker';guest[9]=true;
+ build();build();
+ assert.equal(people[0][1][4],'');
+ assert.equal(people[1][3][4],uid);
+ assert.equal(guest[6],originalURL);
+ assert.equal(greeting().locked,true);
+ assert.deepEqual(statsSheet[4].slice(4,8),[0,2,1,3]);
+ guest[12]=true;
+ build();
+ assert.deepEqual(statsSheet[4].slice(4,8),[0,0,1,1]);
+ assert.equal(people[1][3][6],'已排除');
+ people[0].push([...people[1][3]]);
+ assert.throws(build,/ID 重複/);
+ console.log('PASS: assignment, sync, duplicates, reordering, transfer, exclusion, private columns and split statistics');
 }

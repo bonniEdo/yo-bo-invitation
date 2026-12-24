@@ -2,19 +2,31 @@
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('💌 婚禮邀請')
     .addItem('📋 複製邀請訊息', 'copyInvitation_')
+    .addItem('建立／同步雙方名單', 'weddingHostsSetup_')
     .addItem('更新回覆設定', 'weddingSetup_').addToUi();
 }
 
 function copyInvitation_() {
   const ui = SpreadsheetApp.getUi();
   const selection = SpreadsheetApp.getActiveRange();
-  if (!selection || selection.getSheet().getName() !== '賓客邀請名單' ||
-      selection.getRow() < 2 || selection.getNumRows() !== 1) {
-    return ui.alert('請在「賓客邀請名單」選取一位賓客的儲存格。');
+  if (!selection || selection.getRow() < 2 || selection.getNumRows() !== 1)
+    return ui.alert('請在總名單或雙方分頁選取一位賓客。');
+  const row = selection.getRow(), sheet = selection.getSheet();
+  const book = sheet.getParent(), master = weddingSheet_(book,0);
+  let guest;
+  if (sheet.getSheetId() === master.getSheetId()) {
+    guest = master.getRange(row,1,1,13).getValues()[0];
+  } else {
+    const ids = JSON.parse(PropertiesService.getScriptProperties().getProperty(W_HOST_KEY)||'[]');
+    const host = ids.indexOf(sheet.getSheetId());
+    if (host < 0) return ui.alert('請在總名單或雙方分頁選取一位賓客。');
+    const source = sheet.getRange(row,1,1,5).getValues()[0];
+    const matches = weddingRows_(master,14).filter(g=>source[4] && g[5]===source[4]);
+    guest = matches[0];
+    if (matches.length!==1 || guest[13]!==W_HOSTS[host] || guest[0]!==source[0] || guest[1]!==source[1])
+      return ui.alert('名單尚未同步，請確認姓名與邀請方後再試。');
   }
-  const row = selection.getRow();
-  const [name,,,,,id,url,,,,custom,,disabled] =
-    selection.getSheet().getRange(row,1,1,13).getValues()[0];
+  const [name,,,,,id,url,,,,custom,,disabled] = guest;
   if (!name || disabled || !id || !String(url).endsWith('#invite=' + id)) {
     return ui.alert('請先確認這位賓客的專屬連結已產生且未停用。');
   }
