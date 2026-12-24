@@ -26,7 +26,13 @@
     heading.style.cssText = 'white-space:normal;overflow-wrap:anywhere';
     cardName = guest.display.trim();
     const name = cardName.replace(/^親愛的\s*/, '').replace(/^『(.*)』$/u, '$1').trim();
-    if (name && !previousReply) fields.guestName.value = name;
+    if (name) {
+      const input = fields.guestName;
+      input.defaultValue = name;
+      input.required = false;
+      input.placeholder = name;
+      input.labels[0].querySelector('.required-choice')?.remove();
+    }
     if (name) replyPrefix = `『${name}』`;
     if (name) {
       const guestName = document.createElement("span");
@@ -567,6 +573,7 @@
     let first = null;
     const visited = new Set();
     [...form.elements].filter(control => control.willValidate).forEach(control => {
+      if (control.name === 'guestName' && control.defaultValue && !control.value.trim()) return;
       if (control.validity.valid && !(['guestName','postalAddress'].includes(control.name) && !control.value.trim())) return;
       if (visited.has(control.name)) return;
       visited.add(control.name);
@@ -601,6 +608,8 @@
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (pending || locked || excluded || (window.surveyGreeting && !replyId)) return;
+    const nameInput = form.elements.guestName;
+    if (!nameInput.value.trim() && nameInput.defaultValue) nameInput.value = nameInput.defaultValue;
     validationAttempted = true;
     if (!validateSurvey(true)) return;
     const data = new FormData(form);
