@@ -421,3 +421,12 @@ legend>span,.field>label>span{display:inline-block;white-space:nowrap}
   line-height:1.55;
 }
 .guest-salutation { max-width:100%; overflow-wrap:anywhere; text-wrap:balance }
+
+.shuttle-note > div { container-type:inline-size }
+.shuttle-note .shuttle-phrase { display:inline-block }
+.shuttle-note p:not(.shuttle-followup) {
+  font-size:min(calc(30px + var(--hand-extra)), 5.25vw);
+  font-size:min(calc(30px + var(--hand-extra)), 6.95cqi);
+  letter-spacing:0;
+  line-height:1.6;
+}
