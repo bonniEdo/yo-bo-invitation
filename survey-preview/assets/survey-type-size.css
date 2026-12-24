@@ -402,4 +402,4 @@ legend>span,.field>label>span{display:inline-block;white-space:nowrap}
 .calendar-picker:hover { background:#faebd5 }
 .photo-switch { touch-action:pan-y pinch-zoom; user-select:none; -webkit-user-select:none }
 .photo-switch img { -webkit-user-drag:none }
-#guest-name:not([required])::placeholder { color:#a4a398; opacity:1 }
+#survey-form :is(input, textarea)::placeholder { color:#a4a398; opacity:1 }
