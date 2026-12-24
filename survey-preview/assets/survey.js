@@ -51,36 +51,25 @@
   function writeCard(name) {
     const text = document.getElementById('card-name');
     const segmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter() : null;
-    const splitName = value => segmenter ? Array.from(segmenter.segment(value), part => part.segment) : Array.from(value);
-    const chars = splitName(name.trim());
+    const chars = segmenter ? Array.from(segmenter.segment(name.trim()), part => part.segment) : Array.from(name.trim());
     if (!chars.length) return;
     // Wrap the lines inside the stitched border, using the loaded typeface.
-    for (let size = 28; size >= 12; size--) {
+    const minSize = 6;
+    for (let size = 28; size >= minSize; size--) {
       text.style.fontSize = size + 'px';
-      const count = Math.floor(58 / (size * 1.15));
+      // At the last size, lay out every line before fitting the whole block.
+      const count = size === minSize ? Infinity : Math.floor(58 / (size * 1.15));
       const lines = [];
       let line = '';
       for (const char of chars) {
         text.textContent = line + char;
-        if (text.getComputedTextLength() > 126) {
+        if (line && text.getComputedTextLength() > 126) {
           lines.push(line);
           line = char;
           if (lines.length >= count) break;
         } else line += char;
       }
-      if (lines.length >= count) {
-        if (size > 12) continue;
-        // Keep a readable preview for very long names. The invitation shows the full name.
-        line = lines.pop();
-        const preview = splitName(line);
-        text.textContent = line + "…";
-        while (line && text.getComputedTextLength() > 126) {
-          preview.pop();
-          line = preview.join("");
-          text.textContent = line + "…";
-        }
-        line += "…";
-      }
+      if (lines.length >= count) continue;
       lines.push(line);
       text.replaceChildren();
       lines.forEach((value, i) => {
@@ -92,7 +81,12 @@
       });
       // Center the font’s measured bounds below the stitching and above the heart.
       const bounds = text.getBBox();
-      text.setAttribute('transform', 'translate(0 ' + (144 - bounds.y - bounds.height / 2) + ')');
+      const scale = size === minSize
+        ? Math.min(1, 122 / bounds.width, 58 / bounds.height)
+        : Math.min(1, 126 / bounds.width, 62 / bounds.height);
+      const cx = bounds.x + bounds.width / 2;
+      const cy = bounds.y + bounds.height / 2;
+      text.setAttribute('transform', `translate(140 144) scale(${scale}) translate(${-cx} ${-cy})`);
       document.querySelector('.card-art').setAttribute('transform','translate(140 198) scale(.42) translate(-140 -142)');
       return;
     }
