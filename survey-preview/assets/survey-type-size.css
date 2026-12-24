@@ -452,3 +452,14 @@ legend>span,.field>label>span{display:inline-block;white-space:nowrap}
     letter-spacing:0;
   }
 }
+
+#survey-form :is(#child-field, #bus-field) .choices label {
+  container-type:inline-size;
+  align-items:center;
+}
+#survey-form :is(#child-field, #bus-field) .choices label > span {
+  /* Reserve room for the checkbox and gap before fitting ten characters. */
+  font-size:min(calc(28px + var(--hand-extra)), 6.5vw);
+  font-size:clamp(16px, calc((100cqi - 42px) / 10), calc(28px + var(--hand-extra)));
+  letter-spacing:0;
+}
