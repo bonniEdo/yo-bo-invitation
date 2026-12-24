@@ -411,3 +411,13 @@ legend>span,.field>label>span{display:inline-block;white-space:nowrap}
 @media (min-width:601px) and (max-width:800px) {
   :root:not(.easy-read) .day-grid .venue { font-size:min(54px, 6.5vw) }
 }
+
+.hero .eyebrow.personalized {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  letter-spacing:0;
+  font-size:min(calc(34px + var(--hand-extra)), 8.5vw);
+  line-height:1.55;
+}
+.guest-salutation { max-width:100%; overflow-wrap:anywhere; text-wrap:balance }

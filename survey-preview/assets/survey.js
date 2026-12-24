@@ -35,7 +35,11 @@
       const guestName = document.createElement("span");
       guestName.className = "guest-name";
       guestName.textContent = name;
-      heading.replaceChildren("親愛的 『", guestName, "』");
+      const quoted = document.createElement("span");
+      quoted.className = "guest-salutation";
+      quoted.append("『", guestName, "』");
+      heading.classList.add("personalized");
+      heading.replaceChildren("親愛的", quoted);
     }
     if (guest.note) {
       const note = document.createElement('p');
