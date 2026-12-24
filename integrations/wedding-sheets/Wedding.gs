@@ -96,7 +96,12 @@ function weddingEdit_(e){
  const props=PropertiesService.getScriptProperties();
  const hostIds=JSON.parse(props.getProperty(W_HOST_KEY)||'[]');
  if(sheet.getName()==='回覆設定'||id===W_SOURCE||id===Number(props.getProperty('wedding.tab.0'))||hostIds.includes(id))
-   weddingLock_(()=>weddingBuild_(weddingBook_(),e.range));
+   try {
+     weddingLock_(()=>weddingBuild_(weddingBook_(),e.range));
+   }catch(err){
+     e.source.toast(err.message,'名單同步失敗',10);
+     throw err;
+   }
 }
 function weddingRefresh_(){weddingLock_(()=>weddingBuild_(weddingBook_()));}
 
@@ -334,10 +339,25 @@ function weddingHostsSetup_(){
    header(stats.getRange('D1:H1'),W_SPLIT_HEAD);
    stats.setColumnWidths(4,5,130);
    props.setProperty(W_HOST_KEY,JSON.stringify(ids));
-   if(!ScriptApp.getProjectTriggers().some(t=>t.getHandlerFunction()==='weddingEdit_'))
+   if(!ScriptApp.getProjectTriggers().some(t=>t.getHandlerFunction()==='weddingEdit_'&&t.getEventType()===ScriptApp.EventType.ON_EDIT&&t.getTriggerSourceId()===book.getId()))
      ScriptApp.newTrigger('weddingEdit_').forSpreadsheet(book).onEdit().create();
+   const sheets=ids.map(id=>{
+     const sh=book.getSheetById(id);
+     weddingRestoreTop_(sh);
+     return sh;
+   });
    weddingBuild_(book);
+   book.toast(sheets.map((sh,i)=>W_HOSTS[i]+' '+weddingRows_(sh,1).filter(r=>r[0]).length+' 組').join('、'),'名單同步完成',8);
  });
+}
+// Ignore unchecked boxes and generated status columns, but preserve unfinished entries.
+function weddingHostInput_(row){
+ return row.slice(0,5).some(v=>v!==''&&v!==false&&v!=null);
+}
+function weddingRestoreTop_(sh){
+ const rows=weddingRows_(sh,5);
+ const first=rows.findIndex(weddingHostInput_);
+ if(first>0)sh.moveRows(sh.getRange(first+2,1,rows.length-first,5),2);
 }
 function weddingHostSheets_(book,master,stats){
  const saved=PropertiesService.getScriptProperties().getProperty(W_HOST_KEY);
@@ -440,7 +460,9 @@ function weddingMergeHosts_(master,sheets,guests,edit){
  additions.forEach((batch,j)=>{
    if(!batch.length)return;
    const sh=sheets[j],rows=sources[j];
-   const start=Math.max(sh.getLastRow()+1,rows.length+2);
+   let end=rows.length;
+   while(end&&!weddingHostInput_(rows[end-1]))end--;
+   const start=end+2;
    weddingCapacity_(sh,start+batch.length-1);
    sh.getRange(start,1,batch.length,5).setValues(batch.map(r=>r.map(weddingText_)));
    batch.forEach((r,i)=>{rows[start-2+i]=r;});

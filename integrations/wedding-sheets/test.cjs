@@ -103,6 +103,7 @@ function test(require){
      if(y==='D1:H1')return {getValues:()=>[W_SPLIT_HEAD]};
      if(y==='D2:H5')return sh.getRange(2,4,4,5);
      return {
+       getRow:()=>y,
        getValues:()=>data.slice(y-1,y-1+n).map(r=>Array.from({length:m},(_,i)=>r[x-1+i]??'')),
        setValue:v=>sh.getRange(y,x).setValues([[v]]),
        setValues:arr=>arr.forEach((r,i)=>r.forEach((v,j)=>{data[y+i-1]??=[];data[y+i-1][x+j-1]=v;})),
@@ -115,6 +116,13 @@ function test(require){
    id===50||id===51?enhanced(people[id-50],id):original(id);
  PropertiesService.getScriptProperties=()=>({getProperty:k=>k===W_HOST_KEY?'[50,51]':String(10+Number(k.split('.').pop()))});
  const build=()=>weddingBuild_(book);
+ const blanks=()=>Array.from({length:999},()=>['','','',false,'']);
+ people[0].push(...blanks());
+ const misplaced=[W_HOST_HEAD,...blanks(),...people[1].slice(1)];
+ const oldSheet=enhanced(misplaced,51);
+ oldSheet.moveRows=(range,dest)=>misplaced.splice(dest-1,0,...misplaced.splice(range.getRow()-1,range.getValues().length));
+ weddingRestoreTop_(oldSheet);
+ assert.deepEqual(misplaced.slice(1,3),people[1].slice(1));
  build();
  assert.equal(people[0][1][4],uid);
  assert.equal(people[0][1][7],originalURL);
