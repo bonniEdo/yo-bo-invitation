@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  if (/Line\//i.test(navigator.userAgent)) document.querySelector('.calendar-links p').hidden = false;
   let locked = false, excluded = false;
   const closedText = '💌 出席回覆已截止，如需調整，請直接聯絡我們唷！';
   const inactiveText = '這份邀請連結已停用，請直接聯絡我們唷！';
