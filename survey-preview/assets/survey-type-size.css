@@ -327,7 +327,7 @@ legend>span,.field>label>span{display:inline-block;white-space:nowrap}
 
 .day-grid > div:first-child { min-width:0; container-type:inline-size }
 .day-grid .date {
-  white-space:nowrap;
+  white-space:normal;
   font-size:calc(min(40px, 8vw) + var(--hand-extra));
   font-size:calc(min(46px, 11.5cqi) + var(--hand-extra));
 }
@@ -336,7 +336,7 @@ legend>span,.field>label>span{display:inline-block;white-space:nowrap}
 @media (max-width: 600px) {
   .easy-read .masthead .edition { font-size:min(32px, 9.5vw) }
   .easy-read #hero-title { font-size:min(52px, 13.2vw) }
-  .easy-read .masthead .couple-names { font-size:min(39px, 9.6vw); white-space:nowrap }
+  .easy-read .masthead .couple-names { font-size:min(39px, 9.6vw) }
   .easy-read .day-grid .venue-address { word-break:keep-all; overflow-wrap:anywhere }
   #survey-dialog .modal-header { max-height:35dvh; overflow-y:auto }
 }
@@ -349,7 +349,7 @@ legend>span,.field>label>span{display:inline-block;white-space:nowrap}
   }
   .day-grid :is(.date, .date span, .venue) {
     font-size:var(--event-primary);
-    white-space:nowrap;
+    white-space:normal;
   }
   .day-grid h3 { font-size:var(--event-label) }
   .day-grid :is(.weekday, .event-times, .venue-address, .map-button) {
@@ -465,5 +465,35 @@ legend>span,.field>label>span{display:inline-block;white-space:nowrap}
   font-size:min(calc(35px + var(--hand-extra)), 7.2vw);
   font-size:min(calc(35px + var(--hand-extra)), 8.6cqi);
   letter-spacing:0;
-  white-space:nowrap;
+  text-wrap:balance;
 }
+
+/* Allow enlarged text to reflow without splitting date units or squeezing controls. */
+.masthead > *, .modal-header > *, #story-reader-title, .day-grid > div,
+#survey-form .choices label, #survey-form .choices label > span {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.masthead > *, .day-grid .venue, .day-grid .date, #survey-form legend,
+#survey-form label, #survey-dialog-title { text-wrap:balance }
+.day-grid .date span { display:inline-block; white-space:nowrap }
+.day-grid .venue-address, .hero .intro { white-space:normal }
+#survey-form .choices label { height:auto }
+#survey-form .choices .term { display:inline-block; max-width:100% }
+#survey-form .choices input { flex-shrink:0 }
+#survey-form .blessing, #survey-form .invitation-style,
+#survey-dialog-title .reply-subtitle {
+  max-width:100%;
+  white-space:normal;
+}
+#story-read, .button { max-width:100%; overflow-wrap:anywhere }
+#story-read img { max-width:30%; height:auto }
+#story-dialog .story-reader-header > div, #survey-dialog #survey-dialog-title {
+  min-width:0;
+  max-height:35vh;
+  max-height:35dvh;
+  overflow:auto;
+}
+#story-dialog #story-close { flex:none; padding-inline:12px }
+.count-stepper button { min-height:1.1em }
+#reply-review dl { grid-template-columns:fit-content(38%) minmax(0,1fr) }
